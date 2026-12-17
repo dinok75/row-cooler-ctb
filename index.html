@@ -1,0 +1,2553 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>50KW Row Cooler — Key Parts CTB 線上協作系統</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Custom Scrollbar for wide timeline table */
+    .timeline-scroll::-webkit-scrollbar {
+      height: 10px;
+      width: 10px;
+    }
+    .timeline-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 6px;
+    }
+    .timeline-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 6px;
+    }
+    .timeline-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Sticky columns shadow */
+    .sticky-col-shadow {
+      box-shadow: 4px 0 8px -2px rgba(15, 23, 42, 0.08);
+    }
+    /* Hide number input spinners for clean table editing */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== PASSWORD LOGIN OVERLAY ==================== -->
+  <div id="auth-overlay" class="fixed inset-0 z-[100] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-6 sm:p-8 space-y-6 text-slate-100">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-base shadow-lg shadow-indigo-500/20 shrink-0">
+          CTB
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-white leading-tight">50KW Row Cooler CTB</h1>
+          <p class="text-xs text-slate-400 mt-0.5">Key Parts 線上協作系統 — 請驗證身分進入</p>
+        </div>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label for="login-username" class="block text-xs font-semibold text-slate-300 mb-1.5">操作人員姓名 (Owner / 更新紀錄顯示用)</label>
+          <input id="login-username" type="text" required placeholder="例如: Chuck, Jason, Ruby, Amy, Kevin" class="w-full px-3.5 py-2.5 text-sm bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-xs font-semibold text-slate-300 mb-1.5">系統進入密碼 (Access Password)</label>
+          <div class="relative">
+            <input id="login-password" type="password" required placeholder="請輸入系統密碼" class="w-full pl-3.5 pr-11 py-2.5 text-sm bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+            <button id="btn-toggle-pwd" type="button" class="absolute right-2.5 top-2.5 px-1.5 py-0.5 text-xs text-slate-400 hover:text-white rounded cursor-pointer" title="顯示/隱藏密碼">顯示</button>
+          </div>
+          <p id="login-error" class="hidden text-xs text-rose-400 mt-1.5 font-medium">密碼錯誤，請重新輸入。</p>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-lg shadow-indigo-600/25 transition cursor-pointer">
+          解鎖並進入系統
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
+        <span>系統依密碼自動判定權限（檢視 / 編輯 / 管理）</span>
+        <span>姓名將綁定至更新紀錄</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOP HEADER BAR ==================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-[1920px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Left: Brand & Sync Status -->
+      <div class="flex items-center gap-3 flex-wrap">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-sm shrink-0">
+          CTB
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+            50KW Row Cooler — Key Parts CTB 線上協作系統
+          </h1>
+          <div class="flex items-center gap-2 text-xs text-slate-500 mt-0.5 flex-wrap">
+            <span id="sync-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium border border-emerald-200">
+              <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="sync-text">連線中...</span>
+            </span>
+            <span id="last-updated-info" class="text-slate-400">尚未更新</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: User Identity & Global Actions -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Locked User Identity & Role Badge -->
+        <div class="flex items-center gap-2 bg-slate-100 rounded-lg px-2.5 py-1.5 border border-slate-200">
+          <span class="text-xs text-slate-500 font-medium">人員:</span>
+          <span id="header-user-name" class="text-xs font-bold text-slate-800">未登入</span>
+          <span id="header-role-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">僅檢視</span>
+        </div>
+
+        <button id="btn-add-part" class="edit-only inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+          <span>+ 新增物料</span>
+        </button>
+        <button id="btn-export-csv" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold border border-slate-300 shadow-sm transition cursor-pointer">
+          <span>匯出 CSV</span>
+        </button>
+        <button id="btn-open-backups" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-300 shadow-sm transition cursor-pointer">
+          <span>每日備份</span>
+          <span id="backup-today-dot" class="w-2 h-2 rounded-full bg-emerald-500" title="今日已自動備份"></span>
+        </button>
+        <button id="btn-open-logs" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold border border-slate-300 shadow-sm transition cursor-pointer">
+          <span>更新紀錄</span>
+        </button>
+        <button id="btn-open-permissions" class="admin-only hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+          <span>權限管理</span>
+        </button>
+        <button id="btn-reset-data" class="admin-only hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-600 text-xs font-semibold border border-rose-200 shadow-sm transition cursor-pointer">
+          <span>重置原始資料</span>
+        </button>
+        <button id="btn-logout" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+          <span>切換身分 / 登出</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Read-only Banner for Viewers -->
+    <div id="viewer-banner" class="hidden bg-sky-50 border-t border-sky-200 px-4 sm:px-6 py-1.5 text-xs text-sky-800 flex items-center justify-between gap-2">
+      <span>👁 目前為<strong>「僅檢視 &amp; 匯出 (View &amp; Export)」</strong>模式，所有資料修改與刪除功能已鎖定。</span>
+      <span class="text-[11px] text-sky-600">如需編輯請點擊右上角「切換身分 / 登出」並使用授權編輯密碼登入</span>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-[1920px] mx-auto px-4 sm:px-6 flex items-center gap-6 border-t border-slate-100">
+      <button id="tab-btn-ctb" class="py-2.5 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 transition cursor-pointer">
+        50KW Row Cooler CTB <span class="ml-1 text-xs bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded-full" id="tab-parts-count">21</span>
+      </button>
+      <button id="tab-btn-itg" class="py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer">
+        ITG (Sub-assy process)
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-1 max-w-[1920px] w-full mx-auto px-4 sm:px-6 py-5">
+
+    <!-- ==================== TAB 1: MAIN CTB ==================== -->
+    <section id="tab-panel-ctb" class="space-y-4">
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">總需求 (Total Plan)</div>
+          <div class="mt-1 flex items-baseline gap-2">
+            <span id="kpi-total-plan" class="text-2xl font-bold text-slate-900">1,705</span>
+            <span class="text-xs text-slate-500">台</span>
+          </div>
+          <div id="kpi-plan-breakdown" class="mt-1 text-xs text-slate-400">Dec: 547 | Jan: 1,158</div>
+        </div>
+
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">累計實際出貨 (Actual Shipped)</div>
+          <div class="mt-1 flex items-baseline gap-2">
+            <span id="kpi-actual-shipped" class="text-2xl font-bold text-indigo-600">154</span>
+            <span class="text-xs text-slate-500">台</span>
+          </div>
+          <div id="kpi-actual-rate" class="mt-1 text-xs text-slate-400">達成率 9.0%</div>
+        </div>
+
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">目前缺料料件數 (Shortage Parts)</div>
+          <div class="mt-1 flex items-baseline gap-2">
+            <span id="kpi-shortage-count" class="text-2xl font-bold text-rose-600">0</span>
+            <span class="text-xs text-slate-500">/ <span id="kpi-total-parts">20</span> 項</span>
+          </div>
+          <div class="mt-1 text-xs text-slate-400">任一日期 Balance &lt; 0 即觸發預警</div>
+        </div>
+
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">最早缺料瓶頸 (Earliest Bottleneck)</div>
+          <div class="mt-1 flex items-baseline gap-2">
+            <span id="kpi-earliest-date" class="text-2xl font-bold text-amber-600">--</span>
+          </div>
+          <div id="kpi-earliest-part" class="mt-1 text-xs text-slate-500 truncate">尚無缺料瓶頸</div>
+        </div>
+      </div>
+
+      <!-- Toolbar & Filters -->
+      <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <!-- Left: Search & Filter -->
+        <div class="flex items-center gap-2 flex-wrap flex-1 min-w-[260px]">
+          <div class="relative flex-1 max-w-xs">
+            <input id="search-input" type="text" placeholder="搜尋 料號 / 品名 / 廠商 / Owner..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+          </div>
+          <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+            <button id="filter-all" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-slate-800 shadow-sm transition cursor-pointer">全部料件</button>
+            <button id="filter-shortage" class="px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-rose-600 transition cursor-pointer">只看缺料</button>
+          </div>
+        </div>
+
+        <!-- Right: Timeline Controls -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 cursor-pointer select-none">
+            <input id="toggle-hide-past" type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500" />
+            <span>隱藏今日前 (從 12/17 起)</span>
+          </label>
+
+          <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+            <button id="view-full" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-indigo-700 shadow-sm transition cursor-pointer">完整 (D/S/B)</button>
+            <button id="view-balance" class="px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">只看 Balance</button>
+          </div>
+
+          <div class="inline-flex items-center gap-1 bg-slate-50 p-1 rounded-lg border border-slate-200">
+            <span class="text-[11px] text-slate-400 px-1">跳至:</span>
+            <button data-jump="2026-12-17" class="jump-btn px-2 py-0.5 text-xs font-semibold rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition cursor-pointer">12/17 今日</button>
+            <button data-jump="2026-12-03" class="jump-btn px-2 py-0.5 text-xs font-medium rounded text-slate-600 hover:bg-slate-200 transition cursor-pointer">12月</button>
+            <button data-jump="2027-01-01" class="jump-btn px-2 py-0.5 text-xs font-medium rounded text-slate-600 hover:bg-slate-200 transition cursor-pointer">1月</button>
+            <button data-jump="2027-02-01" class="jump-btn px-2 py-0.5 text-xs font-medium rounded text-slate-600 hover:bg-slate-200 transition cursor-pointer">2月</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main CTB Matrix Table Container -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div id="ctb-table-scroll" class="overflow-x-auto overflow-y-auto max-h-[70vh] timeline-scroll relative">
+          <table class="border-collapse text-xs w-max min-w-full">
+            <thead id="ctb-thead" class="sticky top-0 z-30 bg-slate-50"></thead>
+            <tbody id="ctb-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+        <div class="px-4 py-2 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+          <div class="flex items-center gap-4 flex-wrap">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-100 border border-rose-300 inline-block"></span> 缺料 (Balance &lt; 0)</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-100 border border-emerald-300 inline-block"></span> 當日有入料 (Supply &gt; 0，滑鼠移上可看明細)</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-100 border border-indigo-400 inline-block"></span> 今日 (2026-12-17)</span>
+          </div>
+          <div>點擊任一料件的「編輯交期」即可更新交期，右側入料與 Balance 將即時重算並同步全團隊。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ITG SUB-ASSY PROCESS ==================== -->
+    <section id="tab-panel-itg" class="hidden space-y-4">
+      <!-- Top Row: Simulator & Recovery Plans -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Capacity Ramp Simulator -->
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900">產能模擬器 (Capacity Ramp Simulator)</h2>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold">自動連動 ITG 入料</span>
+          </div>
+          <p class="text-xs text-slate-500">設定特定日期區間的每日產出量，套用後將立即更新下方 ITG Supply 與 Balance。</p>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">開始日期</label>
+              <input id="itg-sim-start" type="date" value="2026-12-22" min="2026-12-03" max="2027-02-28" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">結束日期</label>
+              <input id="itg-sim-end" type="date" value="2026-12-31" min="2026-12-03" max="2027-02-28" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+          <div class="flex items-end gap-2">
+            <div class="flex-1">
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">每日產能 (PCS/day)</label>
+              <input id="itg-sim-qty" type="number" value="40" min="0" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <button id="btn-itg-apply-sim" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+              套用產能
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button class="itg-preset-btn px-2 py-1 text-[11px] rounded bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 transition cursor-pointer" data-start="2026-12-22" data-end="2026-12-31" data-qty="40">快捷: 12/22-12/31 40/天</button>
+            <button class="itg-preset-btn px-2 py-1 text-[11px] rounded bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 transition cursor-pointer" data-start="2027-01-01" data-end="2027-01-19" data-qty="65">快捷: 1/1-1/19 65/天</button>
+          </div>
+        </div>
+
+        <!-- Short Term Recovery Plan -->
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-bold text-slate-900">Short Term Recovery Plan</h2>
+            <button id="btn-save-itg-plans" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">儲存計畫</button>
+          </div>
+          <textarea id="itg-short-plan" rows="5" class="flex-1 w-full p-2.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white resize-none"></textarea>
+        </div>
+
+        <!-- Long Term Recovery Plan & Mitigation -->
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-bold text-slate-900">Long Term Recovery &amp; Mitigation Plan</h2>
+            <span class="text-[11px] text-slate-400">與團隊即時同步</span>
+          </div>
+          <textarea id="itg-long-plan" rows="5" class="flex-1 w-full p-2.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white resize-none"></textarea>
+        </div>
+      </div>
+
+      <!-- ITG Timeline Table -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Electrical Panel — ITG SUB-ASSY PROCESS</h3>
+            <p class="text-xs text-slate-500">Demand 自動連動主表出貨 Plan；可直接點擊下方 Supply 儲存格微調單日產出。</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <div class="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+              <span class="text-slate-500">期初庫存 (Stock):</span>
+              <input id="itg-stock-input" type="number" class="w-16 font-bold text-slate-900 text-right border-b border-indigo-300 focus:outline-none" />
+            </div>
+            <div id="itg-status-badge" class="px-2.5 py-1 rounded-lg font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+              計算中...
+            </div>
+          </div>
+        </div>
+        <div class="overflow-x-auto timeline-scroll">
+          <table class="border-collapse text-xs w-max min-w-full">
+            <thead id="itg-thead" class="bg-slate-50"></thead>
+            <tbody id="itg-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== SLIDE-OVER DRAWER: EDIT PART & DELIVERY SCHEDULE ==================== -->
+  <div id="drawer-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-50 hidden transition-opacity"></div>
+  <aside id="part-drawer" class="fixed top-0 right-0 h-full w-full max-w-2xl bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-200 flex flex-col">
+    <!-- Drawer Header -->
+    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+      <div>
+        <div class="flex items-center gap-2">
+          <span id="drawer-mode-badge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700">編輯交期</span>
+          <h2 id="drawer-title" class="text-base font-bold text-slate-900">料件交期與料況設定</h2>
+        </div>
+        <p id="drawer-subtitle" class="text-xs text-slate-500 mt-0.5">修改交期後，右側時間軸入料與缺料日將自動連動更新</p>
+      </div>
+      <button id="btn-close-drawer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Live Impact Preview Banner -->
+    <div id="drawer-live-preview" class="px-5 py-3 bg-indigo-50/70 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-4">
+        <div>
+          <div class="text-[11px] text-slate-500">即時試算：首日缺料日</div>
+          <div id="preview-shortage-date" class="text-sm font-bold text-rose-600">--</div>
+        </div>
+        <div class="h-7 w-px bg-indigo-200"></div>
+        <div>
+          <div class="text-[11px] text-slate-500">最大缺口 (Worst Balance)</div>
+          <div id="preview-worst-qty" class="text-sm font-bold text-rose-600">--</div>
+        </div>
+        <div class="h-7 w-px bg-indigo-200"></div>
+        <div>
+          <div class="text-[11px] text-slate-500">排程總入料量</div>
+          <div id="preview-total-supply" class="text-sm font-bold text-emerald-700">--</div>
+        </div>
+      </div>
+      <span class="text-[11px] text-indigo-600 font-medium">⚡ 變更交期即刻重算</span>
+    </div>
+
+    <!-- Drawer Scrollable Body -->
+    <div class="flex-1 overflow-y-auto p-5 space-y-5">
+      <!-- Smart Quick-Input Parser -->
+      <div id="drawer-quick-input-box" class="bg-slate-50 rounded-xl p-3.5 border border-indigo-200/80 space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold text-indigo-900">✨ 智慧快速輸入 (Smart Quick-Input)</label>
+          <span class="text-[11px] text-slate-500">支援格式: 12/18*150、25 PCS ETA 12/22、1/5 1200</span>
+        </div>
+        <div class="flex gap-2">
+          <input id="quick-input-text" type="text" placeholder="貼上文字，例如: 12/20*50(AIR), 12/25*100, 1/5 1200" class="flex-1 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button id="btn-parse-quick" type="button" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer shrink-0">
+            解析並加入
+          </button>
+        </div>
+      </div>
+
+      <!-- Structured Delivery Batches Table -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wide">交期排程明細 (Delivery Schedule)</h3>
+          <button id="btn-add-batch" type="button" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">+ 新增一筆交期</button>
+        </div>
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <table class="w-full text-xs">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="py-2 px-2.5 text-left font-semibold w-36">預計到料日 (ETA)</th>
+                <th class="py-2 px-2.5 text-left font-semibold w-24">數量 (Qty)</th>
+                <th class="py-2 px-2.5 text-left font-semibold">備註 / 運輸方式 (AIR/SEA/廠商)</th>
+                <th class="py-2 px-2 text-center font-semibold w-12">刪除</th>
+              </tr>
+            </thead>
+            <tbody id="drawer-batches-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Basic Part Info -->
+      <div class="space-y-3 pt-2 border-t border-slate-200">
+        <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wide">料件基本資訊與對策</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">料號 (MPN)</label>
+            <input id="field-mpn" type="text" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">品名 (Part Name)</label>
+            <input id="field-name" type="text" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">廠商 (Vendor)</label>
+            <input id="field-vendor" type="text" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Vendor P/N</label>
+            <input id="field-vpn" type="text" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">負責窗口 (Owner)</label>
+            <input id="field-owner" type="text" placeholder="例如: Jason / Amy" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">期初庫存</label>
+              <input id="field-stock" type="number" step="any" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">QPA</label>
+              <input id="field-qpa" type="number" step="any" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">單位</label>
+              <input id="field-unit" type="text" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 mb-1">Mitigation Plan (改善對策)</label>
+          <textarea id="field-mitigation" rows="2" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-medium text-slate-600 mb-1">備註 / TBC 項目 (Notes)</label>
+          <textarea id="field-note" rows="2" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Drawer Footer -->
+    <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
+      <button id="btn-delete-part" type="button" class="text-xs font-semibold text-rose-600 hover:text-rose-800 px-2 py-1.5 rounded hover:bg-rose-50 transition cursor-pointer">
+        刪除此物料
+      </button>
+      <div class="flex items-center gap-2">
+        <button id="btn-cancel-drawer" type="button" class="px-4 py-2 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          關閉
+        </button>
+        <button id="btn-save-drawer" type="button" class="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+          儲存並同步團隊
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== MODAL: DAILY AUTO-BACKUPS ==================== -->
+  <div id="modal-backups" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[82vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">每日自動備份中心 (Daily Auto-Backup)</h3>
+          <p id="backup-status-subtitle" class="text-[11px] text-slate-500 mt-0.5">系統每日首次開啟時會自動建立一份雲端快照，確保資料隨時可回溯</p>
+        </div>
+        <button id="btn-close-backups" class="text-slate-400 hover:text-slate-700 cursor-pointer p-1">✕</button>
+      </div>
+      <div class="px-5 py-3 bg-emerald-50/70 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-2">
+        <div id="backup-today-status" class="text-xs font-semibold text-emerald-800">檢查今日備份狀態中...</div>
+        <button id="btn-manual-backup" class="edit-only px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+          + 立即手動備份快照
+        </button>
+      </div>
+      <div id="backups-list" class="flex-1 overflow-y-auto p-4 divide-y divide-slate-100 text-xs">
+        <div class="text-slate-400 text-center py-8">載入備份紀錄中...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRM RESTORE BACKUP ==================== -->
+  <div id="modal-confirm-restore" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-[55] hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-5 space-y-4">
+      <h3 class="text-base font-bold text-slate-900">確認還原至此備份版本？</h3>
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs space-y-1 text-amber-900">
+        <div><span class="text-amber-700">備份日期與時間:</span> <span id="restore-target-time" class="font-bold"></span></div>
+        <div><span class="text-amber-700">備份說明:</span> <span id="restore-target-label" class="font-semibold"></span></div>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        還原後，目前雲端的 CTB 表格將覆蓋為此快照內容，並同步至所有線上人員。系統在還原前會先自動留存一筆操作紀錄。
+      </p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="btn-cancel-restore" class="px-4 py-2 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">取消</button>
+        <button id="btn-confirm-restore" class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm cursor-pointer">確定還原</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PERMISSIONS MANAGEMENT (ADMIN ONLY) ==================== -->
+  <div id="modal-permissions" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[82vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">權限與授權編輯名單管理 (Admin)</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">即使編輯密碼外流，唯有在下方白名單內的人員才能編輯資料</p>
+        </div>
+        <button id="btn-close-permissions" class="text-slate-400 hover:text-slate-700 cursor-pointer p-1">✕</button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto text-xs">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+          <div class="font-bold text-slate-800">三層權限說明</div>
+          <div class="text-slate-600">• <span class="font-semibold text-sky-700">僅檢視 (View &amp; Export)</span>：輸入檢視密碼，僅能瀏覽與匯出。</div>
+          <div class="text-slate-600">• <span class="font-semibold text-emerald-700">授權編輯者 (Editor)</span>：須輸入編輯密碼 <strong>且姓名在白名單內</strong>。</div>
+          <div class="text-slate-600">• <span class="font-semibold text-purple-700">管理員 (Admin)</span>：擁有完整編輯、白名單管理與資料重置權限。</div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block font-bold text-slate-800">新增授權編輯人員姓名</label>
+          <div class="flex gap-2">
+            <input id="perm-new-editor" type="text" placeholder="輸入姓名（不分大小寫），例如: Ruby" class="flex-1 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" />
+            <button id="btn-add-editor" type="button" class="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-semibold cursor-pointer">加入名單</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="font-bold text-slate-800">目前授權編輯白名單 (<span id="perm-whitelist-count">0</span> 人)</div>
+          <div id="perm-whitelist-container" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: AUDIT LOG ==================== -->
+  <div id="modal-logs" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[80vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h3 class="text-sm font-bold text-slate-900">更新紀錄 (Audit Log)</h3>
+        <button id="btn-close-logs" class="text-slate-400 hover:text-slate-700 cursor-pointer">✕</button>
+      </div>
+      <div id="logs-list" class="flex-1 overflow-y-auto p-4 divide-y divide-slate-100 text-xs">
+        <div class="text-slate-400 text-center py-8">尚無更新紀錄</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRM RESET ==================== -->
+  <div id="modal-confirm-reset" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-5 space-y-4">
+      <h3 class="text-base font-bold text-slate-900">確認重置為 12/16 v1 原始資料？</h3>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        此操作將會把雲端的所有 21 項料件交期、出貨 Plan/Actual 與 ITG 產能還原為 2026/12/16 v1 Excel 初始報表內容，並同步至所有線上人員的畫面。
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btn-cancel-reset" class="px-4 py-2 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">取消</button>
+        <button id="btn-confirm-reset" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm cursor-pointer">確定重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRM DELETE MATERIAL ==================== -->
+  <div id="modal-confirm-delete" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-[55] hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center gap-2.5 text-rose-600">
+        <span class="w-8 h-8 rounded-full bg-rose-100 flex items-center justify-center font-bold text-sm">!</span>
+        <h3 class="text-base font-bold text-slate-900">確認刪除此物料？</h3>
+      </div>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1">
+        <div><span class="text-slate-500">料號 (MPN):</span> <span id="del-target-mpn" class="font-bold text-slate-900"></span></div>
+        <div><span class="text-slate-500">品名 (Part Name):</span> <span id="del-target-name" class="font-semibold text-slate-800"></span></div>
+      </div>
+      <p class="text-xs text-slate-500">刪除後將立即從 CTB 表格移除並同步至所有線上成員，且會記錄於更新紀錄中。</p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="btn-cancel-delete" class="px-4 py-2 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">取消</button>
+        <button id="btn-confirm-delete" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm cursor-pointer">確定刪除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 0. GITHUB PAGES 自訂 FIREBASE 連線設定區
+    //    部署至 GitHub Pages 若要啟用多人即時同步，請將 null 替換為您的 firebaseConfig 物件
+    // =========================================================================
+    const CUSTOM_FIREBASE_CONFIG = null;
+
+    // =========================================================================
+    // 1. CONSTANTS & INITIAL DATASET (2026/12/16 v1 Excel)
+    // =========================================================================
+    const TODAY_STR = "2026-12-17";
+    const START_DATE = "2026-12-03";
+    const END_DATE = "2027-02-28";
+
+    // Generate all 88 daily dates from 2026-12-03 to 2027-02-28
+    function generateDateRange(startStr, endStr) {
+      const dates = [];
+      const cur = new Date(startStr + "T00:00:00");
+      const end = new Date(endStr + "T00:00:00");
+      while (cur <= end) {
+        const y = cur.getFullYear();
+        const m = String(cur.getMonth() + 1).padStart(2, "0");
+        const d = String(cur.getDate()).padStart(2, "0");
+        dates.push(`${y}-${m}-${d}`);
+        cur.setDate(cur.getDate() + 1);
+      }
+      return dates;
+    }
+
+    const ALL_DATES = generateDateRange(START_DATE, END_DATE);
+
+    function makeBatch(etaDate, qty, note = "") {
+      return {
+        id: "b_" + Math.random().toString(36).slice(2, 10),
+        etaDate,
+        qty: Number(qty),
+        note
+      };
+    }
+
+    function getInitialDataset() {
+      const dailyPlan = {
+        "2026-12-03": 48, "2026-12-04": 9, "2026-12-05": 4,
+        "2026-12-07": 20, "2026-12-08": 20, "2026-12-09": 20, "2026-12-10": 20, "2026-12-11": 20, "2026-12-12": 10, "2026-12-13": 3,
+        "2026-12-14": 27, "2026-12-15": 27, "2026-12-16": 27, "2026-12-17": 27, "2026-12-18": 27, "2026-12-19": 13, "2026-12-20": 6,
+        "2026-12-21": 38, "2026-12-22": 38, "2026-12-23": 38, "2026-12-24": 38, "2026-12-25": 38, "2026-12-26": 19, "2026-12-27": 10,
+        "2026-12-28": 50, "2026-12-29": 50, "2026-12-30": 50, "2026-12-31": 50,
+        "2027-01-01": 10, "2027-01-02": 34, "2027-01-03": 25,
+        "2027-01-04": 64, "2027-01-05": 64, "2027-01-06": 64, "2027-01-07": 64, "2027-01-08": 64, "2027-01-09": 45, "2027-01-10": 35,
+        "2027-01-11": 64, "2027-01-12": 64, "2027-01-13": 64, "2027-01-14": 64, "2027-01-15": 64, "2027-01-16": 45, "2027-01-17": 35,
+        "2027-01-18": 44, "2027-01-19": 45
+      };
+
+      const dailyActual = {
+        "2026-12-03": 44, "2026-12-04": 6, "2026-12-08": 20, "2026-12-09": 12,
+        "2026-12-10": 16, "2026-12-11": 8, "2026-12-14": 28, "2026-12-15": 20
+      };
+
+      const parts = [
+        {
+          id: "p1", mpn: "478-1004233", name: "Frame 機殼", vendor: "", vpn: "", owner: "", qpa: 1, unit: "PCS", stock: 200,
+          mitigation: "(1) Pull-in shipment schedule (2) Push vendor to pull-in production",
+          note: "25 PCS ETA/AIR 12/16->12/17 (bino 297-67997952)",
+          batches: [
+            makeBatch("2026-12-18", 25, "AIR"), makeBatch("2026-12-20", 20, "AIR"),
+            makeBatch("2026-12-22", 39, "SEA"), makeBatch("2026-12-22", 28, "AIR"),
+            makeBatch("2026-12-23", 39, "SEA"), makeBatch("2026-12-23", 25, "AIR"),
+            makeBatch("2026-12-24", 25, "AIR"), makeBatch("2026-12-28", 20, "AIR"),
+            makeBatch("2026-12-29", 40, "AIR"), makeBatch("2026-12-30", 42, "AIR"),
+            makeBatch("2027-01-02", 44, ""), makeBatch("2027-01-04", 132, ""),
+            makeBatch("2027-01-06", 176, ""), makeBatch("2027-01-10", 44, ""),
+            makeBatch("2027-01-11", 44, ""), makeBatch("2027-01-13", 176, ""),
+            makeBatch("2027-01-17", 76, "")
+          ]
+        },
+        {
+          id: "p2", mpn: "578-9020004", name: "Compressor 壓縮機", vendor: "", vpn: "", owner: "", qpa: 1, unit: "PCS", stock: 202,
+          mitigation: "", note: "",
+          batches: [
+            makeBatch("2026-12-14", 84, ""), makeBatch("2026-12-17", 240, "哈伯"),
+            makeBatch("2026-12-19", 240, "月眉暫定"), makeBatch("2026-12-25", 396, "ETD 12/11"),
+            makeBatch("2027-01-15", 595, "90+505 ETD 12/28"), makeBatch("2027-01-18", 150, ""),
+            makeBatch("2027-01-26", 90, "")
+          ]
+        },
+        {
+          id: "p3", mpn: "478-0404217", name: "Plate Heat Exchanger 板式熱交換器", vendor: "", vpn: "", owner: "Jason", qpa: 1, unit: "PCS", stock: 200,
+          mitigation: "", note: "Rest 905 PCS TBC (12/22 jason更新)",
+          batches: [
+            makeBatch("2026-12-06", 60, ""), makeBatch("2026-12-09", 90, ""),
+            makeBatch("2026-12-16", 60, "尚未交"), makeBatch("2026-12-21", 90, ""),
+            makeBatch("2026-12-23", 150, ""), makeBatch("2026-12-25", 281, ""),
+            makeBatch("2027-01-31", 450, "")
+          ]
+        },
+        {
+          id: "p4", mpn: "578-5010008", name: "Fan 風扇", vendor: "", vpn: "VBS0250SSNFS", owner: "", qpa: 6, unit: "PCS", stock: 1911,
+          mitigation: "", note: "Rest 2642 PCS TBC",
+          batches: [
+            makeBatch("2026-12-18", 1120, ""), makeBatch("2026-12-30", 1120, ""),
+            makeBatch("2027-01-05", 1200, ""), makeBatch("2027-01-13", 1200, ""),
+            makeBatch("2027-01-22", 1200, "")
+          ]
+        },
+        {
+          id: "p5", mpn: "478-0124214", name: '5/8" Stainless Steel Flexible Hose 不鏽鋼軟管(5/8")', vendor: "", vpn: "", owner: "", qpa: 1, unit: "PCS", stock: 120,
+          mitigation: "(1) Find 2nd vendor to increase production capacity",
+          note: "預計更換為銅管，實際更換時機待確認",
+          batches: [
+            makeBatch("2026-12-10", 40, ""), makeBatch("2026-12-12", 40, ""),
+            makeBatch("2026-12-14", 40, ""), makeBatch("2026-12-19", 40, ""),
+            makeBatch("2026-12-21", 120, ""), makeBatch("2026-12-24", 60, ""),
+            makeBatch("2026-12-26", 60, "")
+          ]
+        },
+        {
+          id: "p6", mpn: "478-0124215", name: '3/4" Stainless Steel Flexible Hose 不鏽鋼軟管(3/4")', vendor: "", vpn: "", owner: "", qpa: 1, unit: "PCS", stock: 120,
+          mitigation: "(1) Find 2nd vendor to increase production capacity",
+          note: "預計更換為銅管，實際更換時機待確認",
+          batches: [
+            makeBatch("2026-12-10", 40, ""), makeBatch("2026-12-12", 40, ""),
+            makeBatch("2026-12-14", 40, ""), makeBatch("2026-12-19", 40, ""),
+            makeBatch("2026-12-21", 120, ""), makeBatch("2026-12-24", 60, ""),
+            makeBatch("2026-12-26", 60, "")
+          ]
+        },
+        {
+          id: "p7", mpn: "578-1040022", name: "Variable speed drive, Altivar HVAC ATH200 變頻器", vendor: "Schneider", vpn: "ATH230D22N4", owner: "", qpa: 1, unit: "PCS", stock: 185,
+          mitigation: "(1) Push vendor",
+          note: "1200PCS 施耐德預計每周生產至少250PCS ETA Jan (TBD)",
+          batches: [
+            makeBatch("2026-12-09", 66, ""), makeBatch("2026-12-10", 6, ""),
+            makeBatch("2026-12-11", 51, ""), makeBatch("2026-12-16", 42, ""),
+            makeBatch("2026-12-17", 210, ""), makeBatch("2026-12-24", 5, "鐸耀"),
+            makeBatch("2027-01-31", 450, ""), makeBatch("2027-02-28", 666, "")
+          ]
+        },
+        {
+          id: "p8", mpn: "578-0090086", name: "Modicon M172 Logic Controller M172 PLC_CPU", vendor: "Schneider", vpn: "TM172PBG42RI", owner: "", qpa: 1, unit: "PCS", stock: 210,
+          mitigation: "", note: "1005 PCS ETA JAN (Rescheduled Date)",
+          batches: [
+            makeBatch("2026-12-09", 150, ""), makeBatch("2026-12-16", 50, ""),
+            makeBatch("2026-12-18", 300, ""), makeBatch("2026-12-31", 150, "")
+          ]
+        },
+        {
+          id: "p9", mpn: "578-0090087", name: "Modicon M172 42 I/Os Screw Terminal Blocks", vendor: "Schneider", vpn: "TM172ASCTB42", owner: "", qpa: 1, unit: "PCS", stock: 210,
+          mitigation: "", note: "",
+          batches: [
+            makeBatch("2026-12-15", 600, ""), makeBatch("2026-12-19", 50, "12/16寄出給緯耀"),
+            makeBatch("2026-12-21", 300, "鐸耀"), makeBatch("2026-12-25", 505, ""),
+            makeBatch("2027-01-18", 50, "")
+          ]
+        },
+        {
+          id: "p10", mpn: "578-0090088", name: "Modicon M172 I/O Expansion Module", vendor: "Schneider", vpn: "TM172E28R", owner: "", qpa: 1, unit: "PCS", stock: 370,
+          mitigation: "", note: "405 PCS ETA Jan",
+          batches: [
+            makeBatch("2026-12-08", 150, ""), makeBatch("2026-12-16", 164, ""),
+            makeBatch("2026-12-19", 186, "12/16寄出給緯耀"), makeBatch("2027-01-18", 450, "")
+          ]
+        },
+        {
+          id: "p11", mpn: "578-0090089", name: "Modicon M172 28 I/Os Screw Terminal Blocks", vendor: "Schneider", vpn: "TM172ASCTB28E", owner: "", qpa: 1, unit: "PCS", stock: 210,
+          mitigation: "", note: "",
+          batches: [
+            makeBatch("2026-12-09", 600, ""), makeBatch("2026-12-18", 50, ""),
+            makeBatch("2027-01-04", 405, ""), makeBatch("2027-01-18", 450, "")
+          ]
+        },
+        {
+          id: "p12", mpn: "578-0090090", name: "Electronic Expansion Valve Driver EEVD", vendor: "Schneider", vpn: "TM172EVEV1U", owner: "", qpa: 1, unit: "PCS", stock: 198,
+          mitigation: "", note: "",
+          batches: [
+            makeBatch("2026-12-10", 20, ""), makeBatch("2026-12-14", 200, ""),
+            makeBatch("2026-12-22", 32, "鐸耀"), makeBatch("2026-12-23", 300, "改加急空運"),
+            makeBatch("2027-01-08", 500, ""), makeBatch("2027-02-22", 603, "")
+          ]
+        },
+        {
+          id: "p13", mpn: "578-1010031", name: "Busbar for contactor 連接銅排", vendor: "Siemens", vpn: "3RA2943-2AA1", owner: "", qpa: 1, unit: "PCS", stock: 210,
+          mitigation: '(1) Push vendor (2) Use alternate "Lovato"',
+          note: "Siemens 235 ETA Jan 2027; Lovato 50 ETA 12/30, 300 TBC",
+          batches: [
+            makeBatch("2026-12-04", 650, ""), makeBatch("2027-01-13", 250, "Lovato"),
+            makeBatch("2027-02-28", 885, "Siemens")
+          ]
+        },
+        {
+          id: "p14", mpn: "578-1010077", name: "ATS Controller 控制模組", vendor: "Siemens", vpn: "3KC9000-8TL40", owner: "", qpa: 1, unit: "PCS", stock: 210,
+          mitigation: "",
+          note: "Siemens 250 Feb, 635 Mar; Lovato 100 ETD 12/11 ETA 12/25, 200 ETD 12/16 ETA 1/8, 300 TBC",
+          batches: [
+            makeBatch("2026-12-30", 50, "Lovato"), makeBatch("2027-01-13", 250, "Lovato"),
+            makeBatch("2027-02-28", 885, "Siemens")
+          ]
+        },
+        {
+          id: "p15", mpn: "578-1010034", name: "Mechanical Interlock for contactor 機械連鎖模組", vendor: "Siemens", vpn: "3RA2934-2B", owner: "", qpa: 1, unit: "PCS", stock: 210,
+          mitigation: "",
+          note: "Siemens 650 12/4, 235 Jan 2027; Lovato 300 TBC",
+          batches: [
+            makeBatch("2026-12-30", 50, "Lovato"), makeBatch("2027-01-13", 250, "Lovato"),
+            makeBatch("2027-02-28", 885, "Siemens")
+          ]
+        },
+        {
+          id: "p16", mpn: "578-1010079", name: "RS-485 Communication module 通訊模組", vendor: "Siemens", vpn: "3KC9000-8TL-74", owner: "", qpa: 1, unit: "PCS", stock: 210,
+          mitigation: "",
+          note: "Siemens 250 Feb, 635 Mar; Lovato 300 TBC",
+          batches: [
+            makeBatch("2026-12-30", 50, "Lovato"), makeBatch("2027-01-13", 250, "Lovato"),
+            makeBatch("2027-02-28", 885, "Siemens")
+          ]
+        },
+        {
+          id: "p17", mpn: "578-1010076", name: "Magnetic Contactor 電磁接觸器", vendor: "Siemens", vpn: "3RT2047-1NB30", owner: "", qpa: 2, unit: "PCS", stock: 420,
+          mitigation: "",
+          note: "Siemens 1300 Dec, 470 Jan; Lovato 600 TBC",
+          batches: [
+            makeBatch("2026-12-30", 100, "Lovato"), makeBatch("2027-01-13", 500, "Lovato"),
+            makeBatch("2027-02-28", 1770, "Siemens")
+          ]
+        },
+        {
+          id: "p18", mpn: "ATC-SIEMENS", name: "Siemens ATC", vendor: "Siemens", vpn: "3RT2047-1NB30", owner: "", qpa: 1, unit: "PCS", stock: 210,
+          isSharedComponent: true, sharedGroup: "ATC-TOTAL",
+          mitigation: "", note: "",
+          batches: [
+            makeBatch("2026-12-30", 100, ""), makeBatch("2027-01-13", 500, "")
+          ]
+        },
+        {
+          id: "p19", mpn: "ATC-LOVATO", name: "Lovato ATC", vendor: "Lovato", vpn: "3RT2047-1NB30", owner: "", qpa: 1, unit: "PCS", stock: 0,
+          isSharedComponent: true, sharedGroup: "ATC-TOTAL",
+          mitigation: "", note: "",
+          batches: [
+            makeBatch("2026-12-11", 50, ""), makeBatch("2026-12-16", 100, ""),
+            makeBatch("2027-01-27", 300, "")
+          ]
+        },
+        {
+          id: "p20", mpn: "578-0050188~172", name: "Cable set", vendor: "", vpn: "", owner: "", qpa: 1, unit: "SET", stock: 200,
+          mitigation: "(1) Pull-in vendor (2) Rework cables in-house to shorten L/T",
+          note: "",
+          batches: [
+            makeBatch("2026-12-11", 75, ""), makeBatch("2026-12-14", 25, ""),
+            makeBatch("2026-12-18", 150, ""), makeBatch("2026-12-24", 150, ""),
+            makeBatch("2026-12-31", 150, ""), makeBatch("2027-01-08", 200, ""),
+            makeBatch("2027-01-15", 250, "")
+          ]
+        },
+        {
+          id: "p21", mpn: "678-3050003", name: "Refrigerant R-454B", vendor: "", vpn: "", owner: "", qpa: 2.5, unit: "KG", stock: 170,
+          mitigation: "(1) Use refrigerant recycling equipment (2) Use R-410A as alternate solution (Under Verification)",
+          note: "420桶(8.5Kg)=1192套，12/15已上船預計12/16到港；海運危險品運輸",
+          batches: [
+            makeBatch("2026-12-16", 420, ""), makeBatch("2026-12-28", 3570, "")
+          ]
+        }
+      ];
+
+      // ITG initial supply: 20/day from 2026-12-07 to 2026-12-21
+      const itgDailySupply = {};
+      for (const d of ALL_DATES) {
+        if (d >= "2026-12-07" && d <= "2026-12-21") {
+          itgDailySupply[d] = 20;
+        }
+      }
+
+      return {
+        dailyPlan,
+        dailyActual,
+        parts,
+        itg: {
+          stock: 110,
+          dailySupply: itgDailySupply,
+          shortPlan: "Original capacity: 12 pcs/day\nNew from 12/7: 20 pcs/day by overtime",
+          longPlan: "1. Expand facility from 181 to 500 sqm\n2. Recruit & train 20 additional operators\n3. Run two shifts, 7 days/week\n4. Evaluate external sub-assembly vendors"
+        },
+        lastUpdatedBy: "系統初始化 (12/16 v1)",
+        lastUpdatedAt: new Date().toISOString()
+      };
+    }
+
+    // =========================================================================
+    // 2. APPLICATION STATE & UI FILTERS
+    // =========================================================================
+    let appState = getInitialDataset();
+    let auditLogs = [];
+    let dailyBackups = [];
+    let editorWhitelist = ["Chuck", "Jason", "Ruby", "Amy", "Kevin"];
+    let uiState = {
+      activeTab: "ctb",
+      search: "",
+      shortageOnly: false,
+      hidePast: false,
+      viewMode: "full", // "full" | "balance"
+      editingPartId: null, // null when closed, "__new__" when adding, or part.id
+      draftPart: null,
+      pendingDeletePartId: null,
+      pendingRestoreBackupId: null
+    };
+
+    // Three-tier access passwords
+    const VIEWER_PASSWORD = "kaorigogo";
+    const EDITOR_PASSWORD = "kaoriedit";
+    const ADMIN_PASSWORD = "kaoriadmin";
+    const SESSION_UNLOCK_KEY = "ctb_session_unlocked";
+    const SESSION_USER_KEY = "ctb_session_username";
+    const SESSION_ROLE_KEY = "ctb_session_role";
+
+    let currentSessionUser = "";
+    let currentRole = "viewer"; // "viewer" | "editor" | "admin"
+    let hasCheckedAutoBackup = false;
+
+    // Firebase references
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isFirebaseReady = false;
+    const appId = typeof __app_id !== "undefined" ? __app_id : "ctb-row-cooler-default";
+
+    function canEdit() {
+      return currentRole === "editor" || currentRole === "admin";
+    }
+
+    function isAdmin() {
+      return currentRole === "admin";
+    }
+
+    function getCurrentUserName() {
+      return currentSessionUser || "匿名成員";
+    }
+
+    function getTodayIsoDate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function isNameInEditorWhitelist(name) {
+      const target = (name || "").trim().toLowerCase();
+      if (!target) return false;
+      return editorWhitelist.some((w) => w.trim().toLowerCase() === target);
+    }
+
+    // =========================================================================
+    // 3. FIREBASE INITIALIZATION & REAL-TIME SYNC
+    // =========================================================================
+    async function initFirebase() {
+      const syncBadge = document.getElementById("sync-badge");
+      const syncDot = document.getElementById("sync-dot");
+      const syncText = document.getElementById("sync-text");
+
+      try {
+        let firebaseConfig = CUSTOM_FIREBASE_CONFIG;
+        if (!firebaseConfig && typeof __firebase_config !== "undefined" && __firebase_config) {
+          firebaseConfig = JSON.parse(__firebase_config);
+        }
+        if (!firebaseConfig) {
+          throw new Error("No Firebase config provided");
+        }
+
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        isFirebaseReady = true;
+
+        syncText.textContent = "雲端即時同步中";
+        syncBadge.className = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium border border-emerald-200";
+        syncDot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+
+        const stateDocRef = doc(db, "artifacts", appId, "public", "data", "ctb_state", "main");
+        onSnapshot(
+          stateDocRef,
+          (snap) => {
+            if (snap.exists()) {
+              const data = snap.data();
+              if (data && data.parts) {
+                appState = data;
+                renderAll();
+              }
+            } else {
+              saveStateToCloud("初始化 12/16 v1 報表資料", false);
+            }
+          },
+          (err) => {
+            console.error("Firestore state listener error:", err);
+            showToast("雲端同步發生錯誤，已切換至本機顯示", "error");
+          }
+        );
+
+        const permDocRef = doc(db, "artifacts", appId, "public", "data", "ctb_config", "permissions");
+        onSnapshot(
+          permDocRef,
+          (snap) => {
+            if (snap.exists() && Array.isArray(snap.data().editorWhitelist)) {
+              editorWhitelist = snap.data().editorWhitelist;
+              renderPermissionsModal();
+              if (currentRole === "editor" && !isNameInEditorWhitelist(currentSessionUser)) {
+                currentRole = "viewer";
+                sessionStorage.setItem(SESSION_ROLE_KEY, "viewer");
+                applyRoleUI();
+                renderAll();
+                showToast("您的編輯權限已被管理員移除，已切換為僅檢視模式", "error");
+              }
+            } else {
+              setDoc(permDocRef, { editorWhitelist }).catch(() => {});
+            }
+          },
+          (err) => console.error("Firestore permissions listener error:", err)
+        );
+
+        const backupsColRef = collection(db, "artifacts", appId, "public", "data", "ctb_backups");
+        onSnapshot(
+          backupsColRef,
+          (snap) => {
+            const items = [];
+            snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
+            items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+            dailyBackups = items;
+            renderBackupsModal();
+            updateTodayBackupIndicator();
+            if (!hasCheckedAutoBackup) {
+              hasCheckedAutoBackup = true;
+              ensureDailyAutoBackup();
+            }
+          },
+          (err) => console.error("Firestore backups listener error:", err)
+        );
+
+        const logsColRef = collection(db, "artifacts", appId, "public", "data", "ctb_logs");
+        onSnapshot(
+          logsColRef,
+          (snap) => {
+            const items = [];
+            snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
+            items.sort((a, b) => (b.timestamp || "").localeCompare(a.timestamp || ""));
+            auditLogs = items.slice(0, 100);
+            renderLogsModal();
+          },
+          (err) => {
+            console.error("Firestore logs listener error:", err);
+          }
+        );
+      } catch (err) {
+        console.warn("Firebase unavailable, running in local mode:", err);
+        isFirebaseReady = false;
+        syncText.textContent = "本機展示模式";
+        syncBadge.className = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-medium border border-amber-200";
+        syncDot.className = "w-2 h-2 rounded-full bg-amber-500";
+        ensureDailyAutoBackup();
+        renderAll();
+      }
+    }
+
+    async function saveStateToCloud(actionSummary, showSuccessToast = true) {
+      if (!canEdit() && actionSummary !== "初始化 12/16 v1 報表資料") {
+        showToast("目前為僅檢視模式，無法修改資料", "error");
+        return;
+      }
+      const userName = getCurrentUserName();
+      const roleLabel = currentRole === "admin" ? "Admin" : currentRole === "editor" ? "Editor" : "System";
+      const nowIso = new Date().toISOString();
+      appState.lastUpdatedBy = userName;
+      appState.lastUpdatedAt = nowIso;
+
+      renderAll();
+
+      if (isFirebaseReady && currentUser && db) {
+        try {
+          const stateDocRef = doc(db, "artifacts", appId, "public", "data", "ctb_state", "main");
+          await setDoc(stateDocRef, appState);
+
+          if (actionSummary) {
+            const logsColRef = collection(db, "artifacts", appId, "public", "data", "ctb_logs");
+            await addDoc(logsColRef, {
+              user: userName,
+              role: roleLabel,
+              action: actionSummary,
+              timestamp: nowIso
+            });
+          }
+          if (showSuccessToast) showToast("已儲存並即時同步至全團隊", "success");
+        } catch (err) {
+          console.error("Error saving to Firestore:", err);
+          showToast("雲端儲存失敗，請檢查連線", "error");
+        }
+      } else {
+        if (actionSummary) {
+          auditLogs.unshift({ user: userName, role: roleLabel, action: actionSummary, timestamp: nowIso });
+          renderLogsModal();
+        }
+        if (showSuccessToast) showToast("已更新 (本機模式)", "success");
+      }
+    }
+
+    // =========================================================================
+    // 3B. DAILY AUTO-BACKUP ENGINE
+    // =========================================================================
+    async function createBackupSnapshot(type = "auto", customLabel = "") {
+      const todayIso = getTodayIsoDate();
+      const nowIso = new Date().toISOString();
+      const backupId = type === "auto" ? `auto_${todayIso}` : `manual_${todayIso}_${Date.now()}`;
+
+      let totalPlan = 0;
+      for (const d of ALL_DATES) totalPlan += Number(appState.dailyPlan[d]) || 0;
+
+      const backupDoc = {
+        id: backupId,
+        backupDate: todayIso,
+        type,
+        label: customLabel || (type === "auto" ? `${todayIso} 每日自動備份` : `${todayIso} 手動快照`),
+        createdAt: nowIso,
+        createdBy: type === "auto" ? "系統自動備份" : getCurrentUserName(),
+        partsCount: (appState.parts || []).length,
+        totalPlan,
+        snapshotJson: JSON.stringify(appState)
+      };
+
+      if (isFirebaseReady && currentUser && db) {
+        try {
+          const ref = doc(db, "artifacts", appId, "public", "data", "ctb_backups", backupId);
+          await setDoc(ref, backupDoc);
+          if (type === "manual") {
+            showToast("已建立手動備份快照", "success");
+          }
+        } catch (err) {
+          console.error("Backup save error:", err);
+          if (type === "manual") showToast("備份失敗，請稍後再試", "error");
+        }
+      } else {
+        dailyBackups = [backupDoc, ...dailyBackups.filter((b) => b.id !== backupId)];
+        renderBackupsModal();
+        updateTodayBackupIndicator();
+        if (type === "manual") showToast("已建立手動備份快照 (本機模式)", "success");
+      }
+    }
+
+    function ensureDailyAutoBackup() {
+      const todayIso = getTodayIsoDate();
+      const hasTodayAuto = dailyBackups.some((b) => b.backupDate === todayIso && b.type === "auto");
+      if (!hasTodayAuto) {
+        createBackupSnapshot("auto", `${todayIso} 每日自動備份`);
+      } else {
+        updateTodayBackupIndicator();
+      }
+    }
+
+    function updateTodayBackupIndicator() {
+      const todayIso = getTodayIsoDate();
+      const todayAuto = dailyBackups.find((b) => b.backupDate === todayIso && b.type === "auto");
+      const dot = document.getElementById("backup-today-dot");
+      const statusEl = document.getElementById("backup-today-status");
+      if (todayAuto) {
+        const dt = new Date(todayAuto.createdAt);
+        const t = `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+        if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+        if (statusEl) statusEl.textContent = `✓ 今日 (${todayIso}) 已於 ${t} 完成自動備份`;
+      } else {
+        if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+        if (statusEl) statusEl.textContent = `正在建立今日 (${todayIso}) 自動備份...`;
+      }
+    }
+
+    // =========================================================================
+    // 4. CORE AUTO-SYNC CALCULATION ENGINE
+    // =========================================================================
+    function roundNum(n) {
+      return Math.round(n * 100) / 100;
+    }
+
+    function formatNum(n) {
+      if (n === 0 || n === null || n === undefined) return "0";
+      const r = roundNum(n);
+      return Number.isInteger(r) ? r.toLocaleString("en-US") : r.toLocaleString("en-US", { maximumFractionDigits: 1 });
+    }
+
+    function calculatePartTimeline(part, dailyPlan) {
+      const supplyByDate = {};
+      const breakdownByDate = {};
+
+      for (const b of part.batches || []) {
+        if (!b.etaDate || isNaN(Number(b.qty))) continue;
+        const q = Number(b.qty);
+        supplyByDate[b.etaDate] = roundNum((supplyByDate[b.etaDate] || 0) + q);
+        if (!breakdownByDate[b.etaDate]) breakdownByDate[b.etaDate] = [];
+        breakdownByDate[b.etaDate].push({ qty: q, note: b.note || "" });
+      }
+
+      const demand = {};
+      const supply = {};
+      const balance = {};
+      let prevBal = 0;
+      let firstShortageDate = null;
+      let worstShortageQty = 0;
+      let totalScheduledSupply = 0;
+
+      for (const d of ALL_DATES) {
+        const dem = roundNum((Number(dailyPlan[d]) || 0) * (Number(part.qpa) || 1));
+        const batchSup = supplyByDate[d] || 0;
+        totalScheduledSupply = roundNum(totalScheduledSupply + batchSup);
+        const sup = roundNum((d === START_DATE ? Number(part.stock) || 0 : 0) + batchSup);
+        const bal = roundNum(prevBal + sup - dem);
+
+        demand[d] = dem;
+        supply[d] = sup;
+        balance[d] = bal;
+        prevBal = bal;
+
+        if (bal < 0) {
+          if (!firstShortageDate) firstShortageDate = d;
+          if (bal < worstShortageQty) worstShortageQty = bal;
+        }
+      }
+
+      return {
+        demand,
+        supply,
+        balance,
+        breakdownByDate,
+        firstShortageDate,
+        worstShortageQty,
+        totalScheduledSupply
+      };
+    }
+
+    function isSharedPart(part) {
+      return Boolean(part && (part.isSharedComponent || part.mpn === "ATC-SIEMENS" || part.mpn === "ATC-LOVATO"));
+    }
+
+    function calculateAtcCombined(parts, dailyPlan) {
+      const siemens = parts.find((p) => p.mpn === "ATC-SIEMENS");
+      const lovato = parts.find((p) => p.mpn === "ATC-LOVATO");
+      if (!siemens && !lovato) return null;
+
+      const combinedPart = {
+        id: "__atc_total__",
+        mpn: "ATC-TOTAL",
+        name: "ATC Total (Siemens + Lovato 合計)",
+        vendor: "Siemens + Lovato",
+        qpa: 1,
+        unit: "PCS",
+        isSharedTotal: true,
+        sharedSources: ["ATC-SIEMENS", "ATC-LOVATO"],
+        stock: roundNum((Number(siemens?.stock) || 0) + (Number(lovato?.stock) || 0)),
+        batches: [
+          ...((siemens?.batches) || []).map((b) => ({ ...b, note: b.note ? `Siemens: ${b.note}` : "Siemens" })),
+          ...((lovato?.batches) || []).map((b) => ({ ...b, note: b.note ? `Lovato: ${b.note}` : "Lovato" }))
+        ]
+      };
+      return { part: combinedPart, calc: calculatePartTimeline(combinedPart, dailyPlan) };
+    }
+
+    // =========================================================================
+    // 5. SMART QUICK-INPUT PARSER
+    // =========================================================================
+    function parseQuickInput(rawText) {
+      const results = [];
+      if (!rawText || !rawText.trim()) return results;
+
+      const chunks = rawText.split(/[\n,;，；]+/).map((s) => s.trim()).filter(Boolean);
+
+      for (const chunk of chunks) {
+        const dateMatch = chunk.match(/(?:(202\d)[-/])?(\d{1,2})[/\-](\d{1,2})/);
+        if (!dateMatch) continue;
+
+        let year = dateMatch[1] ? Number(dateMatch[1]) : null;
+        const month = Number(dateMatch[2]);
+        const day = Number(dateMatch[3]);
+        if (month < 1 || month > 12 || day < 1 || day > 31) continue;
+
+        if (!year) {
+          year = month >= 11 ? 2026 : 2027;
+        }
+        const etaDate = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+
+        const remainder = chunk.replace(dateMatch[0], " ").trim();
+
+        let note = "";
+        const parenMatch = remainder.match(/\(([^)]+)\)/);
+        if (parenMatch) {
+          note = parenMatch[1].trim();
+        }
+        const withoutParen = remainder.replace(/\([^)]*\)/g, " ").trim();
+
+        const qtyMatch = withoutParen.match(/(?:\*|x|X|\s|^)(\d+(?:\.\d+)?)/);
+        if (!qtyMatch) continue;
+        const qty = Number(qtyMatch[1]);
+        if (isNaN(qty) || qty <= 0) continue;
+
+        if (!note) {
+          const leftover = withoutParen
+            .replace(qtyMatch[0], " ")
+            .replace(/\b(PCS|SET|KG|ETA|ETD)\b/gi, "")
+            .replace(/[*xX:：]/g, "")
+            .trim();
+          if (leftover) note = leftover;
+        }
+
+        results.push(makeBatch(etaDate, qty, note));
+      }
+      return results;
+    }
+
+    // =========================================================================
+    // 6. RENDERING FUNCTIONS
+    // =========================================================================
+    function getVisibleDates() {
+      return uiState.hidePast ? ALL_DATES.filter((d) => d >= TODAY_STR) : ALL_DATES;
+    }
+
+    function formatShortDate(dateStr) {
+      const [, m, d] = dateStr.split("-");
+      return `${Number(m)}/${Number(d)}`;
+    }
+
+    function isWeekend(dateStr) {
+      const day = new Date(dateStr + "T00:00:00").getDay();
+      return day === 0 || day === 6;
+    }
+
+    function renderAll() {
+      const infoEl = document.getElementById("last-updated-info");
+      if (appState.lastUpdatedAt) {
+        const dt = new Date(appState.lastUpdatedAt);
+        const timeStr = `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}:${String(dt.getSeconds()).padStart(2, "0")}`;
+        infoEl.textContent = `最後更新: ${timeStr} (${appState.lastUpdatedBy || "系統"})`;
+      }
+
+      document.getElementById("tab-parts-count").textContent = appState.parts.length;
+
+      renderKpis();
+      renderCtbTable();
+      renderItgTab();
+    }
+
+    function renderKpis() {
+      let totalPlan = 0, decPlan = 0, janPlan = 0, totalActual = 0;
+      for (const d of ALL_DATES) {
+        const p = Number(appState.dailyPlan[d]) || 0;
+        const a = Number(appState.dailyActual[d]) || 0;
+        totalPlan += p;
+        totalActual += a;
+        if (d.startsWith("2026-12")) decPlan += p;
+        if (d.startsWith("2027-01")) janPlan += p;
+      }
+
+      let shortageCount = 0;
+      let effectivePartsCount = 0;
+      let earliestDate = null;
+      let earliestPartName = "";
+
+      for (const part of appState.parts) {
+        if (isSharedPart(part)) continue;
+        effectivePartsCount++;
+        const calc = calculatePartTimeline(part, appState.dailyPlan);
+        if (calc.firstShortageDate) {
+          shortageCount++;
+          if (!earliestDate || calc.firstShortageDate < earliestDate) {
+            earliestDate = calc.firstShortageDate;
+            earliestPartName = `${part.mpn} ${part.name}`;
+          }
+        }
+      }
+
+      const atcCombined = calculateAtcCombined(appState.parts, appState.dailyPlan);
+      if (atcCombined) {
+        effectivePartsCount++;
+        if (atcCombined.calc.firstShortageDate) {
+          shortageCount++;
+          if (!earliestDate || atcCombined.calc.firstShortageDate < earliestDate) {
+            earliestDate = atcCombined.calc.firstShortageDate;
+            earliestPartName = `${atcCombined.part.mpn} ${atcCombined.part.name}`;
+          }
+        }
+      }
+
+      document.getElementById("kpi-total-plan").textContent = formatNum(totalPlan);
+      document.getElementById("kpi-plan-breakdown").textContent = `Dec: ${formatNum(decPlan)} | Jan: ${formatNum(janPlan)}`;
+      document.getElementById("kpi-actual-shipped").textContent = formatNum(totalActual);
+      const rate = totalPlan > 0 ? ((totalActual / totalPlan) * 100).toFixed(1) : "0.0";
+      document.getElementById("kpi-actual-rate").textContent = `達成率 ${rate}%`;
+      document.getElementById("kpi-shortage-count").textContent = shortageCount;
+      document.getElementById("kpi-total-parts").textContent = effectivePartsCount;
+      document.getElementById("kpi-earliest-date").textContent = earliestDate ? formatShortDate(earliestDate) : "無缺料";
+      document.getElementById("kpi-earliest-part").textContent = earliestDate ? earliestPartName : "所有料件均滿足排程";
+    }
+
+    function renderCtbTable() {
+      const dates = getVisibleDates();
+      const thead = document.getElementById("ctb-thead");
+      const tbody = document.getElementById("ctb-tbody");
+
+      let cumPlan = 0, cumActual = 0;
+      const cumActualByDate = {};
+      const gapByDate = {};
+      for (const d of ALL_DATES) {
+        cumPlan += Number(appState.dailyPlan[d]) || 0;
+        cumActual += Number(appState.dailyActual[d]) || 0;
+        cumActualByDate[d] = cumActual;
+        gapByDate[d] = cumActual - cumPlan;
+      }
+
+      let headHtml = `
+        <tr class="border-b border-slate-300 bg-slate-100 text-slate-700">
+          <th class="sticky left-0 z-30 bg-slate-100 px-3 py-2.5 text-left font-bold min-w-[200px] max-w-[200px] border-r border-slate-200">料號 / 品名 (MPN &amp; Part)</th>
+          <th class="sticky left-[200px] z-30 bg-slate-100 px-2.5 py-2.5 text-left font-bold min-w-[115px] max-w-[115px] border-r border-slate-200">廠商 / QPA</th>
+          <th class="sticky left-[315px] z-30 bg-slate-100 px-2 py-2.5 text-right font-bold min-w-[68px] max-w-[68px] border-r border-slate-200">期初庫存</th>
+          <th class="sticky left-[383px] z-30 bg-slate-100 px-2.5 py-2.5 text-left font-bold min-w-[215px] max-w-[215px] border-r border-slate-200">交期排程 (點擊編輯連動入料)</th>
+          <th class="sticky left-[598px] z-30 bg-slate-100 px-2.5 py-2.5 text-left font-bold min-w-[110px] max-w-[110px] border-r border-slate-300 sticky-col-shadow">缺料預警</th>
+          <th class="bg-slate-100 px-2 py-2.5 text-center font-bold min-w-[64px] border-r border-slate-200">項目</th>
+      `;
+
+      for (const d of dates) {
+        const isToday = d === TODAY_STR;
+        const wknd = isWeekend(d);
+        const bgClass = isToday
+          ? "bg-indigo-600 text-white"
+          : wknd
+          ? "bg-slate-200/70 text-slate-600"
+          : "bg-slate-100 text-slate-700";
+        headHtml += `<th data-date-col="${d}" class="px-1.5 py-2 text-center font-semibold min-w-[54px] border-r border-slate-200 ${bgClass}">${formatShortDate(d)}</th>`;
+      }
+      headHtml += `</tr>`;
+
+      const renderShipRow = (label, rowBg, type) => {
+        const editable = canEdit();
+        let r = `<tr class="border-b border-slate-200 ${rowBg}">
+          <td colspan="5" class="sticky left-0 z-30 ${rowBg} px-3 py-1.5 font-bold text-slate-700 border-r border-slate-300 sticky-col-shadow text-right">${label}</td>
+          <td class="px-2 py-1.5 text-center font-semibold text-slate-500 border-r border-slate-200">${type === "plan" ? "Plan" : type === "actual" ? "Actual" : type === "gap" ? "Gap" : "累計"}</td>`;
+        for (const d of dates) {
+          const isToday = d === TODAY_STR;
+          const todayBorder = isToday ? "ring-1 ring-inset ring-indigo-400 bg-indigo-50/40" : "";
+          if (type === "plan" || type === "actual") {
+            const val = type === "plan" ? (appState.dailyPlan[d] || "") : (appState.dailyActual[d] || "");
+            r += `<td class="p-0.5 text-center border-r border-slate-200 ${todayBorder}">
+              <input type="number" data-ship-type="${type}" data-date="${d}" value="${val}" ${editable ? "" : "disabled"} class="ship-input w-11 text-center text-xs font-semibold bg-transparent ${editable ? "hover:bg-white focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500" : "text-slate-700 cursor-default"} rounded py-0.5" />
+            </td>`;
+          } else if (type === "gap") {
+            const g = gapByDate[d];
+            const gClass = g < 0 ? "text-rose-600 font-bold" : g > 0 ? "text-emerald-600 font-bold" : "text-slate-400";
+            r += `<td class="px-1.5 py-1 text-right border-r border-slate-200 ${gClass} ${todayBorder}">${formatNum(g)}</td>`;
+          } else {
+            const c = cumActualByDate[d];
+            r += `<td class="px-1.5 py-1 text-right border-r border-slate-200 text-slate-600 font-medium ${todayBorder}">${c ? formatNum(c) : ""}</td>`;
+          }
+        }
+        return r + `</tr>`;
+      };
+
+      headHtml += renderShipRow(canEdit() ? "出貨排程 Plan (可點擊修改)" : "出貨排程 Plan", "bg-indigo-50/60", "plan");
+      headHtml += renderShipRow(canEdit() ? "實際出貨 Actual (可點擊修改)" : "實際出貨 Actual", "bg-white", "actual");
+      headHtml += renderShipRow("累計差異 Gap (Actual - Plan)", "bg-slate-50", "gap");
+      headHtml += renderShipRow("累計實際出貨 (Cum. Actual)", "bg-slate-50", "cum");
+      thead.innerHTML = headHtml;
+
+      const q = uiState.search.trim().toLowerCase();
+      let bodyHtml = "";
+      const atcCombined = calculateAtcCombined(appState.parts, appState.dailyPlan);
+      const atcHasShortage = Boolean(atcCombined && atcCombined.calc.firstShortageDate);
+
+      let lastAtcPartId = null;
+      for (const p of appState.parts) {
+        if (isSharedPart(p)) lastAtcPartId = p.id;
+      }
+
+      for (const part of appState.parts) {
+        const isShared = isSharedPart(part);
+        const calc = calculatePartTimeline(part, appState.dailyPlan);
+
+        if (uiState.shortageOnly) {
+          if (isShared) {
+            if (!atcHasShortage) continue;
+          } else if (!calc.firstShortageDate) {
+            continue;
+          }
+        }
+
+        if (q) {
+          const hay = `${part.mpn} ${part.name} ${part.vendor} ${part.vpn} ${part.owner} ${part.note}`.toLowerCase();
+          const atcMatch = isShared && atcCombined && `${atcCombined.part.mpn} ${atcCombined.part.name}`.toLowerCase().includes(q);
+          if (!hay.includes(q) && !atcMatch) continue;
+        }
+
+        bodyHtml += buildPartRowsHtml(part, calc, dates, false);
+
+        if (part.id === lastAtcPartId && atcCombined) {
+          bodyHtml += buildPartRowsHtml(atcCombined.part, atcCombined.calc, dates, true);
+        }
+      }
+
+      if (!bodyHtml) {
+        bodyHtml = `<tr><td colspan="${dates.length + 6}" class="py-12 text-center text-slate-400">找不到符合條件的料件</td></tr>`;
+      }
+      tbody.innerHTML = bodyHtml;
+    }
+
+    function buildPartRowsHtml(part, calc, dates, isVirtualSummary) {
+      const isShared = !isVirtualSummary && isSharedPart(part);
+      const rowTypes = isShared
+        ? ["supply"]
+        : uiState.viewMode === "balance"
+        ? ["balance"]
+        : ["demand", "supply", "balance"];
+      const rowSpan = rowTypes.length;
+      const rowBg = isVirtualSummary ? "bg-amber-50/70" : isShared ? "bg-indigo-50/20" : "bg-white";
+      const stickyBg = isVirtualSummary ? "bg-amber-50" : isShared ? "bg-slate-50/90" : "bg-white";
+      const groupAccentBorder = isVirtualSummary
+        ? "border-l-4 border-l-amber-500"
+        : isShared
+        ? "border-l-4 border-l-indigo-400"
+        : "";
+
+      const sortedBatches = [...(part.batches || [])].sort((a, b) => a.etaDate.localeCompare(b.etaDate));
+      const batchPreviewTags = sortedBatches.slice(0, 4).map((b) => {
+        const noteTag = b.note ? `(${b.note})` : "";
+        return `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 text-[10px] mr-1 mb-1">${formatShortDate(b.etaDate)}*${formatNum(b.qty)}${noteTag}</span>`;
+      }).join("");
+      const moreCount = sortedBatches.length > 4 ? `<span class="text-[10px] text-indigo-600 font-semibold">+${sortedBatches.length - 4} 筆</span>` : "";
+
+      const shortageBadge = isShared
+        ? `<div class="space-y-0.5">
+             <span class="inline-block px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-semibold text-[10px]">共同料</span>
+             <div class="text-[10px] text-slate-500 leading-tight">併入 ATC-TOTAL 計算</div>
+           </div>`
+        : calc.firstShortageDate
+        ? `<div class="space-y-0.5">
+             <span class="inline-block px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[11px]">缺料 ${formatShortDate(calc.firstShortageDate)}</span>
+             <div class="text-[11px] font-semibold text-rose-600">最大缺口: ${formatNum(calc.worstShortageQty)}</div>
+           </div>`
+        : `<span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold text-[11px]">供料充足</span>`;
+
+      let html = "";
+      rowTypes.forEach((rType, idx) => {
+        const isLastSubRow = idx === rowTypes.length - 1;
+        const borderBottom = isLastSubRow
+          ? isShared
+            ? "border-b border-indigo-200/80"
+            : "border-b-2 border-slate-300"
+          : "border-b border-slate-100";
+        html += `<tr class="${rowBg} ${borderBottom} hover:bg-slate-50/80 transition-colors">`;
+
+        if (idx === 0) {
+          html += `
+            <td rowspan="${rowSpan}" class="sticky left-0 z-20 ${stickyBg} ${groupAccentBorder} px-3 py-2 align-top border-r border-slate-200 min-w-[200px] max-w-[200px]">
+              <div class="flex items-start justify-between gap-1">
+                <div class="font-bold text-slate-900 break-words">${part.mpn || "(無料號)"}</div>
+                ${
+                  isVirtualSummary || !canEdit()
+                    ? ""
+                    : `<button data-delete-part="${part.id}" class="btn-row-delete text-slate-300 hover:text-rose-600 p-0.5 rounded transition cursor-pointer shrink-0" title="刪除此物料">
+                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                       </button>`
+                }
+              </div>
+              <div class="text-[11px] text-slate-600 mt-0.5 leading-snug">${part.name}</div>
+              ${isShared ? `<div class="inline-block mt-1 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-medium">共同料 · 併入 ATC-TOTAL 計算</div>` : ""}
+              ${part.note ? `<div class="text-[10px] text-amber-700 bg-amber-50 border border-amber-200/70 rounded px-1.5 py-0.5 mt-1 leading-tight">${part.note}</div>` : ""}
+            </td>
+            <td rowspan="${rowSpan}" class="sticky left-[200px] z-20 ${stickyBg} px-2.5 py-2 align-top border-r border-slate-200 min-w-[115px] max-w-[115px]">
+              <div class="font-semibold text-slate-700 truncate">${part.vendor || "-"}</div>
+              ${part.vpn ? `<div class="text-[10px] text-slate-400 truncate" title="${part.vpn}">${part.vpn}</div>` : ""}
+              <div class="mt-1 flex items-center gap-1 flex-wrap">
+                <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold">QPA: ${part.qpa} ${part.unit}</span>
+                ${part.owner ? `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-medium">${part.owner}</span>` : ""}
+              </div>
+            </td>
+            <td rowspan="${rowSpan}" class="sticky left-[315px] z-20 ${stickyBg} px-2 py-2 align-top text-right font-bold text-slate-800 border-r border-slate-200 min-w-[68px] max-w-[68px]">
+              ${formatNum(part.stock)}
+            </td>
+            <td rowspan="${rowSpan}" class="sticky left-[383px] z-20 ${stickyBg} px-2.5 py-2 align-top border-r border-slate-200 min-w-[215px] max-w-[215px]">
+              ${
+                isVirtualSummary
+                  ? `<div class="text-[11px] text-amber-800 font-medium">自動加總 Siemens + Lovato ATC 庫存與每日入料</div>`
+                  : `<div class="flex flex-col gap-1">
+                       <div class="leading-tight">${batchPreviewTags || '<span class="text-slate-400 text-[11px]">尚未排定交期</span>'}${moreCount}</div>
+                       <button data-edit-part="${part.id}" class="btn-edit-part self-start mt-0.5 px-2 py-1 rounded-md ${canEdit() ? "bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border-indigo-200" : "bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200"} text-[11px] font-semibold border transition cursor-pointer">
+                         ${canEdit() ? `✎ 編輯交期 (${sortedBatches.length} 批)` : `👁 檢視交期 (${sortedBatches.length} 批)`}
+                       </button>
+                     </div>`
+              }
+            </td>
+            <td rowspan="${rowSpan}" class="sticky left-[598px] z-20 ${stickyBg} px-2.5 py-2 align-top border-r border-slate-300 sticky-col-shadow min-w-[110px] max-w-[110px]">
+              ${shortageBadge}
+            </td>
+          `;
+        }
+
+        const labelMap = { demand: "Demand", supply: "Supply", balance: "Balance" };
+        const labelColor = rType === "balance" ? "font-bold text-slate-800 bg-slate-50/80" : "text-slate-500";
+        html += `<td class="px-2 py-1 text-center border-r border-slate-200 ${labelColor}">${labelMap[rType]}</td>`;
+
+        for (const d of dates) {
+          const isToday = d === TODAY_STR;
+          const todayRing = isToday ? "ring-1 ring-inset ring-indigo-300" : "";
+          const val = calc[rType][d];
+
+          if (rType === "demand") {
+            html += `<td class="px-1.5 py-1 text-right border-r border-slate-100 text-slate-500 ${todayRing}">${val ? formatNum(val) : ""}</td>`;
+          } else if (rType === "supply") {
+            const batchesOnDate = calc.breakdownByDate[d];
+            const hasBatch = batchesOnDate && batchesOnDate.length > 0;
+            const tooltip = hasBatch
+              ? `${d} 入料明細:\n` + batchesOnDate.map((b) => `• ${formatNum(b.qty)} ${b.note ? `(${b.note})` : ""}`).join("\n")
+              : "";
+            const supClass = hasBatch
+              ? "bg-emerald-100/80 text-emerald-800 font-bold cursor-help"
+              : val > 0
+              ? "text-slate-600 font-medium"
+              : "text-slate-300";
+            html += `<td title="${tooltip.replace(/"/g, "&quot;")}" class="px-1.5 py-1 text-right border-r border-slate-100 ${supClass} ${todayRing}">${val ? formatNum(val) : ""}</td>`;
+          } else {
+            const isNeg = val < 0;
+            const balClass = isNeg
+              ? "bg-rose-100 text-rose-700 font-bold"
+              : "text-slate-800 font-semibold";
+            html += `<td class="px-1.5 py-1 text-right border-r border-slate-100 ${balClass} ${todayRing}">${formatNum(val)}</td>`;
+          }
+        }
+
+        html += `</tr>`;
+      });
+      return html;
+    }
+
+    // =========================================================================
+    // 7. TAB 2: ITG SUB-ASSY PROCESS RENDERING
+    // =========================================================================
+    function renderItgTab() {
+      const itg = appState.itg;
+      const editable = canEdit();
+      const stockEl = document.getElementById("itg-stock-input");
+      const shortEl = document.getElementById("itg-short-plan");
+      const longEl = document.getElementById("itg-long-plan");
+      stockEl.value = itg.stock;
+      stockEl.disabled = !editable;
+      shortEl.value = itg.shortPlan || "";
+      shortEl.readOnly = !editable;
+      longEl.value = itg.longPlan || "";
+      longEl.readOnly = !editable;
+
+      document.getElementById("btn-itg-apply-sim").classList.toggle("hidden", !editable);
+      document.getElementById("btn-save-itg-plans").classList.toggle("hidden", !editable);
+      document.getElementById("itg-sim-start").disabled = !editable;
+      document.getElementById("itg-sim-end").disabled = !editable;
+      document.getElementById("itg-sim-qty").disabled = !editable;
+      document.querySelectorAll(".itg-preset-btn").forEach((b) => (b.disabled = !editable));
+
+      const dates = getVisibleDates();
+      const thead = document.getElementById("itg-thead");
+      const tbody = document.getElementById("itg-tbody");
+
+      let prevBal = 0;
+      const balance = {};
+      let firstShortage = null;
+      let worstShortage = 0;
+
+      for (const d of ALL_DATES) {
+        const dem = Number(appState.dailyPlan[d]) || 0;
+        const sup = (d === START_DATE ? Number(itg.stock) || 0 : 0) + (Number(itg.dailySupply[d]) || 0);
+        const bal = prevBal + sup - dem;
+        balance[d] = bal;
+        prevBal = bal;
+        if (bal < 0) {
+          if (!firstShortage) firstShortage = d;
+          if (bal < worstShortage) worstShortage = bal;
+        }
+      }
+
+      const badge = document.getElementById("itg-status-badge");
+      if (firstShortage) {
+        badge.className = "px-2.5 py-1 rounded-lg font-semibold bg-rose-50 text-rose-700 border border-rose-200";
+        badge.textContent = `首日缺口: ${formatShortDate(firstShortage)} (最大缺口 ${formatNum(worstShortage)})`;
+      } else {
+        badge.className = "px-2.5 py-1 rounded-lg font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
+        badge.textContent = "產能充足，無缺口";
+      }
+
+      let h = `<tr class="border-b border-slate-300 bg-slate-100 text-slate-700">
+        <th class="sticky left-0 z-20 bg-slate-100 px-3 py-2 text-left font-bold min-w-[140px] border-r border-slate-300 sticky-col-shadow">ITG 項目</th>`;
+      for (const d of dates) {
+        const isToday = d === TODAY_STR;
+        const cls = isToday ? "bg-indigo-600 text-white" : isWeekend(d) ? "bg-slate-200/70 text-slate-600" : "";
+        h += `<th class="px-1.5 py-2 text-center font-semibold min-w-[54px] border-r border-slate-200 ${cls}">${formatShortDate(d)}</th>`;
+      }
+      h += `</tr>`;
+      thead.innerHTML = h;
+
+      let b = `<tr>
+        <td class="sticky left-0 z-20 bg-white px-3 py-2 font-semibold text-slate-700 border-r border-slate-300 sticky-col-shadow">Demand (出貨 Plan)</td>`;
+      for (const d of dates) {
+        const dem = Number(appState.dailyPlan[d]) || 0;
+        b += `<td class="px-1.5 py-1.5 text-right border-r border-slate-100 text-slate-500">${dem || ""}</td>`;
+      }
+      b += `</tr>`;
+
+      b += `<tr class="bg-emerald-50/30">
+        <td class="sticky left-0 z-20 bg-emerald-50 px-3 py-2 font-semibold text-emerald-800 border-r border-slate-300 sticky-col-shadow">Supply (每日產出)</td>`;
+      for (const d of dates) {
+        const sup = itg.dailySupply[d] || "";
+        b += `<td class="p-0.5 text-center border-r border-slate-100">
+          <input type="number" data-itg-date="${d}" value="${sup}" ${editable ? "" : "disabled"} class="itg-supply-input w-11 text-center text-xs font-semibold text-emerald-800 bg-transparent ${editable ? "hover:bg-white focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500" : "cursor-default"} rounded py-0.5" />
+        </td>`;
+      }
+      b += `</tr>`;
+
+      b += `<tr>
+        <td class="sticky left-0 z-20 bg-slate-50 px-3 py-2 font-bold text-slate-900 border-r border-slate-300 sticky-col-shadow">Balance (累計結餘)</td>`;
+      for (const d of dates) {
+        const bal = balance[d];
+        const cls = bal < 0 ? "bg-rose-100 text-rose-700 font-bold" : "text-slate-800 font-semibold";
+        b += `<td class="px-1.5 py-1.5 text-right border-r border-slate-100 ${cls}">${formatNum(bal)}</td>`;
+      }
+      b += `</tr>`;
+      tbody.innerHTML = b;
+    }
+
+    // =========================================================================
+    // 8. SLIDE-OVER DRAWER (EDIT / ADD PART & DELIVERY SCHEDULE)
+    // =========================================================================
+    function openDrawer(partId) {
+      const isNew = partId === "__new__";
+      if (isNew && !canEdit()) {
+        showToast("目前為僅檢視模式，無法新增物料", "error");
+        return;
+      }
+      uiState.editingPartId = partId;
+      const editable = canEdit();
+
+      if (isNew) {
+        uiState.draftPart = {
+          id: "p_" + Date.now(),
+          mpn: "",
+          name: "",
+          vendor: "",
+          vpn: "",
+          owner: getCurrentUserName(),
+          qpa: 1,
+          unit: "PCS",
+          stock: 0,
+          mitigation: "",
+          note: "",
+          batches: []
+        };
+        document.getElementById("drawer-mode-badge").textContent = "新增料件";
+        document.getElementById("drawer-title").textContent = "新增 Key Part 料件";
+        document.getElementById("btn-delete-part").classList.add("hidden");
+      } else {
+        const orig = appState.parts.find((p) => p.id === partId);
+        if (!orig) return;
+        uiState.draftPart = JSON.parse(JSON.stringify(orig));
+        document.getElementById("drawer-mode-badge").textContent = editable ? "編輯交期" : "僅檢視 (唯讀)";
+        document.getElementById("drawer-title").textContent = `${orig.mpn} — ${orig.name}`;
+        document.getElementById("btn-delete-part").classList.toggle("hidden", !editable);
+      }
+
+      document.getElementById("drawer-quick-input-box").classList.toggle("hidden", !editable);
+      document.getElementById("btn-add-batch").classList.toggle("hidden", !editable);
+      document.getElementById("btn-save-drawer").classList.toggle("hidden", !editable);
+      ["field-mpn", "field-name", "field-vendor", "field-vpn", "field-owner", "field-stock", "field-qpa", "field-unit", "field-mitigation", "field-note"].forEach((id) => {
+        document.getElementById(id).disabled = !editable;
+      });
+
+      const p = uiState.draftPart;
+      document.getElementById("field-mpn").value = p.mpn || "";
+      document.getElementById("field-name").value = p.name || "";
+      document.getElementById("field-vendor").value = p.vendor || "";
+      document.getElementById("field-vpn").value = p.vpn || "";
+      document.getElementById("field-owner").value = p.owner || "";
+      document.getElementById("field-stock").value = p.stock ?? 0;
+      document.getElementById("field-qpa").value = p.qpa ?? 1;
+      document.getElementById("field-unit").value = p.unit || "PCS";
+      document.getElementById("field-mitigation").value = p.mitigation || "";
+      document.getElementById("field-note").value = p.note || "";
+      document.getElementById("quick-input-text").value = "";
+
+      renderDrawerBatches();
+      updateDrawerLivePreview();
+
+      document.getElementById("drawer-backdrop").classList.remove("hidden");
+      document.getElementById("part-drawer").classList.remove("translate-x-full");
+    }
+
+    function closeDrawer() {
+      document.getElementById("part-drawer").classList.add("translate-x-full");
+      document.getElementById("drawer-backdrop").classList.add("hidden");
+      uiState.editingPartId = null;
+      uiState.draftPart = null;
+    }
+
+    function renderDrawerBatches() {
+      const tbody = document.getElementById("drawer-batches-tbody");
+      const batches = uiState.draftPart.batches || [];
+      const editable = canEdit();
+      batches.sort((a, b) => (a.etaDate || "").localeCompare(b.etaDate || ""));
+
+      if (batches.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-5 text-center text-slate-400">尚未設定交期${editable ? "，請點擊「+ 新增一筆交期」或使用上方智慧快速輸入" : ""}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = batches.map((b, idx) => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-1.5">
+            <input type="date" data-batch-idx="${idx}" data-batch-field="etaDate" value="${b.etaDate}" min="${START_DATE}" max="${END_DATE}" ${editable ? "" : "disabled"} class="batch-input w-full px-2 py-1 text-xs border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:bg-slate-50" />
+          </td>
+          <td class="p-1.5">
+            <input type="number" step="any" data-batch-idx="${idx}" data-batch-field="qty" value="${b.qty}" ${editable ? "" : "disabled"} class="batch-input w-full px-2 py-1 text-xs font-semibold border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:bg-slate-50" />
+          </td>
+          <td class="p-1.5">
+            <input type="text" data-batch-idx="${idx}" data-batch-field="note" value="${(b.note || "").replace(/"/g, "&quot;")}" placeholder="AIR / SEA / 廠商..." ${editable ? "" : "disabled"} class="batch-input w-full px-2 py-1 text-xs border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:bg-slate-50" />
+          </td>
+          <td class="p-1.5 text-center">
+            ${editable ? `<button type="button" data-del-batch="${idx}" class="btn-del-batch text-slate-400 hover:text-rose-600 p-1 rounded cursor-pointer" title="刪除">✕</button>` : `<span class="text-slate-300">-</span>`}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function syncDraftBasicFields() {
+      if (!uiState.draftPart) return;
+      uiState.draftPart.mpn = document.getElementById("field-mpn").value.trim();
+      uiState.draftPart.name = document.getElementById("field-name").value.trim();
+      uiState.draftPart.vendor = document.getElementById("field-vendor").value.trim();
+      uiState.draftPart.vpn = document.getElementById("field-vpn").value.trim();
+      uiState.draftPart.owner = document.getElementById("field-owner").value.trim();
+      uiState.draftPart.stock = Number(document.getElementById("field-stock").value) || 0;
+      uiState.draftPart.qpa = Number(document.getElementById("field-qpa").value) || 1;
+      uiState.draftPart.unit = document.getElementById("field-unit").value.trim() || "PCS";
+      uiState.draftPart.mitigation = document.getElementById("field-mitigation").value.trim();
+      uiState.draftPart.note = document.getElementById("field-note").value.trim();
+    }
+
+    function updateDrawerLivePreview() {
+      if (!uiState.draftPart) return;
+      syncDraftBasicFields();
+
+      let calc;
+      if (isSharedPart(uiState.draftPart)) {
+        const simulatedParts = appState.parts.map((x) => (x.id === uiState.draftPart.id ? uiState.draftPart : x));
+        const combined = calculateAtcCombined(simulatedParts, appState.dailyPlan);
+        calc = combined ? combined.calc : calculatePartTimeline(uiState.draftPart, appState.dailyPlan);
+      } else {
+        calc = calculatePartTimeline(uiState.draftPart, appState.dailyPlan);
+      }
+
+      const dateEl = document.getElementById("preview-shortage-date");
+      const qtyEl = document.getElementById("preview-worst-qty");
+      const supEl = document.getElementById("preview-total-supply");
+
+      if (calc.firstShortageDate) {
+        dateEl.textContent = formatShortDate(calc.firstShortageDate);
+        dateEl.className = "text-sm font-bold text-rose-600";
+        qtyEl.textContent = formatNum(calc.worstShortageQty);
+        qtyEl.className = "text-sm font-bold text-rose-600";
+      } else {
+        dateEl.textContent = "無缺料";
+        dateEl.className = "text-sm font-bold text-emerald-700";
+        qtyEl.textContent = "0";
+        qtyEl.className = "text-sm font-bold text-emerald-700";
+      }
+      supEl.textContent = formatNum(calc.totalScheduledSupply);
+    }
+
+    // =========================================================================
+    // 9. AUDIT LOGS, BACKUPS, PERMISSIONS, CSV EXPORT & TOASTS
+    // =========================================================================
+    function renderLogsModal() {
+      const container = document.getElementById("logs-list");
+      if (!auditLogs.length) {
+        container.innerHTML = `<div class="text-slate-400 text-center py-8">尚無更新紀錄</div>`;
+        return;
+      }
+      container.innerHTML = auditLogs.map((log) => {
+        const dt = new Date(log.timestamp);
+        const t = `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+        const roleTag = log.role ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-medium">${log.role}</span>` : "";
+        return `
+          <div class="py-2.5 flex items-start justify-between gap-3">
+            <div>
+              <span class="font-bold text-indigo-700">${log.user}</span>${roleTag}
+              <span class="text-slate-700 ml-1.5">${log.action}</span>
+            </div>
+            <span class="text-[11px] text-slate-400 shrink-0">${t}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderBackupsModal() {
+      const container = document.getElementById("backups-list");
+      if (!dailyBackups.length) {
+        container.innerHTML = `<div class="text-slate-400 text-center py-8">尚無備份紀錄</div>`;
+        return;
+      }
+      const editable = canEdit();
+      container.innerHTML = dailyBackups.map((b) => {
+        const dt = new Date(b.createdAt);
+        const timeStr = `${dt.getFullYear()}/${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+        const typeBadge = b.type === "auto"
+          ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[10px]">每日自動</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-bold text-[10px]">手動快照</span>`;
+        return `
+          <div class="py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                ${typeBadge}
+                <span class="font-bold text-slate-900">${b.label || b.backupDate}</span>
+              </div>
+              <div class="text-[11px] text-slate-500">
+                時間: ${timeStr} · 建立者: ${b.createdBy || "系統"} · 料件數: ${b.partsCount || 0} 項 · 總需求: ${formatNum(b.totalPlan || 0)} 台
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button data-dl-csv="${b.id}" class="btn-backup-csv px-2.5 py-1 rounded-md bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold cursor-pointer">下載 CSV</button>
+              <button data-dl-json="${b.id}" class="btn-backup-json px-2.5 py-1 rounded-md bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold cursor-pointer">JSON</button>
+              ${editable ? `<button data-restore-id="${b.id}" class="btn-backup-restore px-2.5 py-1 rounded-md bg-amber-50 hover:bg-amber-600 text-amber-700 hover:text-white border border-amber-300 font-semibold transition cursor-pointer">還原</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPermissionsModal() {
+      const container = document.getElementById("perm-whitelist-container");
+      const countEl = document.getElementById("perm-whitelist-count");
+      if (!container) return;
+      countEl.textContent = editorWhitelist.length;
+      if (!editorWhitelist.length) {
+        container.innerHTML = `<span class="text-slate-400">目前白名單為空（僅管理員可編輯）</span>`;
+        return;
+      }
+      container.innerHTML = editorWhitelist.map((name, idx) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-50 text-purple-800 border border-purple-200 font-semibold">
+          <span>${name}</span>
+          <button data-remove-editor="${idx}" class="btn-remove-editor text-purple-400 hover:text-rose-600 cursor-pointer" title="移除編輯權限">✕</button>
+        </span>
+      `).join("");
+    }
+
+    async function saveEditorWhitelist() {
+      renderPermissionsModal();
+      if (isFirebaseReady && currentUser && db) {
+        try {
+          const permDocRef = doc(db, "artifacts", appId, "public", "data", "ctb_config", "permissions");
+          await setDoc(permDocRef, { editorWhitelist });
+          const logsColRef = collection(db, "artifacts", appId, "public", "data", "ctb_logs");
+          await addDoc(logsColRef, {
+            user: getCurrentUserName(),
+            role: "Admin",
+            action: `更新授權編輯白名單 (${editorWhitelist.join(", ")})`,
+            timestamp: new Date().toISOString()
+          });
+          showToast("已更新並同步授權編輯名單", "success");
+        } catch (err) {
+          console.error("Save whitelist error:", err);
+          showToast("白名單儲存失敗", "error");
+        }
+      } else {
+        showToast("已更新授權編輯名單 (本機模式)", "success");
+      }
+    }
+
+    function exportStateToCsv(stateObj, filenamePrefix = "50KW_Row_Cooler_CTB") {
+      const headers = ["MPN", "Part Name", "Vendor", "QPA", "Unit", "Stock", "First Shortage", "Worst Shortage", "Metric", ...ALL_DATES];
+      const rows = [headers];
+
+      for (const part of stateObj.parts || []) {
+        const isShared = isSharedPart(part);
+        const calc = calculatePartTimeline(part, stateObj.dailyPlan || {});
+        const metrics = isShared ? ["supply"] : ["demand", "supply", "balance"];
+        for (const m of metrics) {
+          rows.push([
+            part.mpn,
+            part.name,
+            part.vendor,
+            part.qpa,
+            part.unit,
+            part.stock,
+            isShared ? "SHARED (ATC-TOTAL)" : calc.firstShortageDate || "OK",
+            isShared ? 0 : calc.worstShortageQty,
+            m.toUpperCase(),
+            ...ALL_DATES.map((d) => calc[m][d])
+          ]);
+        }
+      }
+
+      const atcCombined = calculateAtcCombined(stateObj.parts || [], stateObj.dailyPlan || {});
+      if (atcCombined) {
+        for (const m of ["demand", "supply", "balance"]) {
+          rows.push([
+            atcCombined.part.mpn,
+            atcCombined.part.name,
+            atcCombined.part.vendor,
+            atcCombined.part.qpa,
+            atcCombined.part.unit,
+            atcCombined.part.stock,
+            atcCombined.calc.firstShortageDate || "OK",
+            atcCombined.calc.worstShortageQty,
+            m.toUpperCase(),
+            ...ALL_DATES.map((d) => atcCombined.calc[m][d])
+          ]);
+        }
+      }
+
+      const csvContent = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${filenamePrefix}_${getTodayIsoDate()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("已匯出 CSV 報表", "success");
+    }
+
+    function exportToCsv() {
+      exportStateToCsv(appState, "50KW_Row_Cooler_CTB");
+    }
+
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const colors = type === "success"
+        ? "bg-emerald-600 text-white"
+        : type === "error"
+        ? "bg-rose-600 text-white"
+        : "bg-slate-800 text-white";
+      el.className = `${colors} px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold transition-all duration-300`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS
+    // =========================================================================
+    document.getElementById("tab-btn-ctb").addEventListener("click", () => {
+      uiState.activeTab = "ctb";
+      document.getElementById("tab-panel-ctb").classList.remove("hidden");
+      document.getElementById("tab-panel-itg").classList.add("hidden");
+      document.getElementById("tab-btn-ctb").className = "py-2.5 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 transition cursor-pointer";
+      document.getElementById("tab-btn-itg").className = "py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer";
+    });
+    document.getElementById("tab-btn-itg").addEventListener("click", () => {
+      uiState.activeTab = "itg";
+      document.getElementById("tab-panel-itg").classList.remove("hidden");
+      document.getElementById("tab-panel-ctb").classList.add("hidden");
+      document.getElementById("tab-btn-itg").className = "py-2.5 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 transition cursor-pointer";
+      document.getElementById("tab-btn-ctb").className = "py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer";
+    });
+
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      uiState.search = e.target.value;
+      renderCtbTable();
+    });
+    document.getElementById("filter-all").addEventListener("click", () => {
+      uiState.shortageOnly = false;
+      document.getElementById("filter-all").className = "px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-slate-800 shadow-sm transition cursor-pointer";
+      document.getElementById("filter-shortage").className = "px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-rose-600 transition cursor-pointer";
+      renderCtbTable();
+    });
+    document.getElementById("filter-shortage").addEventListener("click", () => {
+      uiState.shortageOnly = true;
+      document.getElementById("filter-shortage").className = "px-2.5 py-1 text-xs font-semibold rounded-md bg-rose-600 text-white shadow-sm transition cursor-pointer";
+      document.getElementById("filter-all").className = "px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-800 transition cursor-pointer";
+      renderCtbTable();
+    });
+    document.getElementById("toggle-hide-past").addEventListener("change", (e) => {
+      uiState.hidePast = e.target.checked;
+      renderCtbTable();
+      renderItgTab();
+    });
+    document.getElementById("view-full").addEventListener("click", () => {
+      uiState.viewMode = "full";
+      document.getElementById("view-full").className = "px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-indigo-700 shadow-sm transition cursor-pointer";
+      document.getElementById("view-balance").className = "px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer";
+      renderCtbTable();
+    });
+    document.getElementById("view-balance").addEventListener("click", () => {
+      uiState.viewMode = "balance";
+      document.getElementById("view-balance").className = "px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-indigo-700 shadow-sm transition cursor-pointer";
+      document.getElementById("view-full").className = "px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer";
+      renderCtbTable();
+    });
+
+    document.querySelectorAll(".jump-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetDate = btn.dataset.jump;
+        if (uiState.hidePast && targetDate < TODAY_STR) {
+          uiState.hidePast = false;
+          document.getElementById("toggle-hide-past").checked = false;
+          renderCtbTable();
+        }
+        const th = document.querySelector(`th[data-date-col="${targetDate}"]`);
+        const container = document.getElementById("ctb-table-scroll");
+        if (th && container) {
+          const stickyWidth = 708;
+          container.scrollTo({
+            left: Math.max(0, th.offsetLeft - stickyWidth),
+            behavior: "smooth"
+          });
+        }
+      });
+    });
+
+    document.getElementById("ctb-tbody").addEventListener("click", (e) => {
+      const editBtn = e.target.closest(".btn-edit-part");
+      if (editBtn) {
+        openDrawer(editBtn.dataset.editPart);
+        return;
+      }
+      const delBtn = e.target.closest(".btn-row-delete");
+      if (delBtn) {
+        openDeleteConfirmModal(delBtn.dataset.deletePart);
+      }
+    });
+    document.getElementById("ctb-thead").addEventListener("change", (e) => {
+      if (e.target.classList.contains("ship-input")) {
+        const type = e.target.dataset.shipType;
+        const date = e.target.dataset.date;
+        const val = Number(e.target.value) || 0;
+        if (type === "plan") {
+          appState.dailyPlan[date] = val;
+          saveStateToCloud(`更新出貨 Plan (${formatShortDate(date)} → ${val})`);
+        } else {
+          appState.dailyActual[date] = val;
+          saveStateToCloud(`更新實際出貨 Actual (${formatShortDate(date)} → ${val})`);
+        }
+      }
+    });
+
+    document.getElementById("btn-add-part").addEventListener("click", () => openDrawer("__new__"));
+    document.getElementById("btn-close-drawer").addEventListener("click", closeDrawer);
+    document.getElementById("btn-cancel-drawer").addEventListener("click", closeDrawer);
+    document.getElementById("drawer-backdrop").addEventListener("click", closeDrawer);
+
+    document.getElementById("btn-add-batch").addEventListener("click", () => {
+      if (!uiState.draftPart) return;
+      uiState.draftPart.batches.push(makeBatch(TODAY_STR, 50, ""));
+      renderDrawerBatches();
+      updateDrawerLivePreview();
+    });
+
+    document.getElementById("btn-parse-quick").addEventListener("click", () => {
+      const input = document.getElementById("quick-input-text");
+      const parsed = parseQuickInput(input.value);
+      if (!parsed.length) {
+        showToast("無法解析格式，請輸入如 12/20*50 或 1/5 1200", "error");
+        return;
+      }
+      uiState.draftPart.batches.push(...parsed);
+      input.value = "";
+      renderDrawerBatches();
+      updateDrawerLivePreview();
+      showToast(`已成功解析並加入 ${parsed.length} 筆交期`, "success");
+    });
+
+    document.getElementById("drawer-batches-tbody").addEventListener("input", (e) => {
+      if (!e.target.classList.contains("batch-input")) return;
+      const idx = Number(e.target.dataset.batchIdx);
+      const field = e.target.dataset.batchField;
+      if (uiState.draftPart.batches[idx]) {
+        uiState.draftPart.batches[idx][field] = field === "qty" ? Number(e.target.value) || 0 : e.target.value;
+        updateDrawerLivePreview();
+      }
+    });
+
+    document.getElementById("drawer-batches-tbody").addEventListener("click", (e) => {
+      const btn = e.target.closest(".btn-del-batch");
+      if (!btn) return;
+      const idx = Number(btn.dataset.delBatch);
+      uiState.draftPart.batches.splice(idx, 1);
+      renderDrawerBatches();
+      updateDrawerLivePreview();
+    });
+
+    ["field-stock", "field-qpa"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateDrawerLivePreview);
+    });
+
+    document.getElementById("btn-save-drawer").addEventListener("click", () => {
+      syncDraftBasicFields();
+      const p = uiState.draftPart;
+      if (!p.mpn || !p.name) {
+        showToast("請至少填寫料號 (MPN) 與品名", "error");
+        return;
+      }
+      if (uiState.editingPartId === "__new__") {
+        appState.parts.push(p);
+        saveStateToCloud(`新增料件 ${p.mpn} (${p.name})`);
+      } else {
+        const idx = appState.parts.findIndex((x) => x.id === p.id);
+        if (idx !== -1) appState.parts[idx] = p;
+        saveStateToCloud(`更新 ${p.mpn} (${p.name}) 交期與料況 (${p.batches.length} 批交期)`);
+      }
+      closeDrawer();
+    });
+
+    document.getElementById("btn-delete-part").addEventListener("click", () => {
+      if (!uiState.draftPart) return;
+      openDeleteConfirmModal(uiState.draftPart.id);
+    });
+
+    function openDeleteConfirmModal(partId) {
+      const part = appState.parts.find((x) => x.id === partId);
+      if (!part) return;
+      uiState.pendingDeletePartId = partId;
+      document.getElementById("del-target-mpn").textContent = part.mpn || "(無料號)";
+      document.getElementById("del-target-name").textContent = part.name || "(未命名)";
+      document.getElementById("modal-confirm-delete").classList.remove("hidden");
+    }
+
+    document.getElementById("btn-cancel-delete").addEventListener("click", () => {
+      uiState.pendingDeletePartId = null;
+      document.getElementById("modal-confirm-delete").classList.add("hidden");
+    });
+
+    document.getElementById("btn-confirm-delete").addEventListener("click", () => {
+      const partId = uiState.pendingDeletePartId;
+      if (!partId) return;
+      const part = appState.parts.find((x) => x.id === partId);
+      appState.parts = appState.parts.filter((x) => x.id !== partId);
+      uiState.pendingDeletePartId = null;
+      document.getElementById("modal-confirm-delete").classList.add("hidden");
+      if (uiState.editingPartId === partId) closeDrawer();
+      if (part) {
+        saveStateToCloud(`刪除物料 ${part.mpn || ""} (${part.name})`);
+      }
+    });
+
+    // =========================================================================
+    // 11. PASSWORD GATE, ROLE-BASED ACCESS & LOGOUT
+    // =========================================================================
+    function applyRoleUI() {
+      const nameEl = document.getElementById("header-user-name");
+      const badgeEl = document.getElementById("header-role-badge");
+      const viewerBanner = document.getElementById("viewer-banner");
+
+      nameEl.textContent = currentSessionUser || "未登入";
+      if (currentRole === "admin") {
+        badgeEl.textContent = "🛡️ 管理員";
+        badgeEl.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800";
+        viewerBanner.classList.add("hidden");
+      } else if (currentRole === "editor") {
+        badgeEl.textContent = "✎ 授權編輯者";
+        badgeEl.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+        viewerBanner.classList.add("hidden");
+      } else {
+        badgeEl.textContent = "👁 僅檢視";
+        badgeEl.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800";
+        viewerBanner.classList.remove("hidden");
+      }
+
+      document.querySelectorAll(".edit-only").forEach((el) => {
+        el.classList.toggle("hidden", !canEdit());
+      });
+      document.querySelectorAll(".admin-only").forEach((el) => {
+        el.classList.toggle("hidden", !isAdmin());
+      });
+    }
+
+    function initAuthGate() {
+      const overlay = document.getElementById("auth-overlay");
+      const unlocked = sessionStorage.getItem(SESSION_UNLOCK_KEY) === "true";
+      const savedUser = sessionStorage.getItem(SESSION_USER_KEY);
+      const savedRole = sessionStorage.getItem(SESSION_ROLE_KEY) || "viewer";
+
+      if (savedUser) {
+        currentSessionUser = savedUser;
+        document.getElementById("login-username").value = savedUser;
+      }
+      if (unlocked && savedUser) {
+        currentRole = savedRole;
+        applyRoleUI();
+        overlay.classList.add("hidden");
+      } else {
+        currentRole = "viewer";
+        applyRoleUI();
+        overlay.classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("btn-toggle-pwd").addEventListener("click", () => {
+      const input = document.getElementById("login-password");
+      const btn = document.getElementById("btn-toggle-pwd");
+      if (input.type === "password") {
+        input.type = "text";
+        btn.textContent = "隱藏";
+      } else {
+        input.type = "password";
+        btn.textContent = "顯示";
+      }
+    });
+
+    document.getElementById("login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const userName = document.getElementById("login-username").value.trim();
+      const pwd = document.getElementById("login-password").value;
+      const errEl = document.getElementById("login-error");
+
+      if (!userName) {
+        errEl.textContent = "請輸入操作人員姓名。";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      let resolvedRole = null;
+      if (pwd === ADMIN_PASSWORD) {
+        resolvedRole = "admin";
+      } else if (pwd === EDITOR_PASSWORD) {
+        if (!isNameInEditorWhitelist(userName)) {
+          errEl.textContent = `「${userName}」不在授權編輯名單內，請聯絡管理員開通，或改用檢視密碼進入。`;
+          errEl.classList.remove("hidden");
+          return;
+        }
+        resolvedRole = "editor";
+      } else if (pwd === VIEWER_PASSWORD) {
+        resolvedRole = "viewer";
+      } else {
+        errEl.textContent = "密碼錯誤，請重新輸入。";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      errEl.classList.add("hidden");
+      currentSessionUser = userName;
+      currentRole = resolvedRole;
+      sessionStorage.setItem(SESSION_UNLOCK_KEY, "true");
+      sessionStorage.setItem(SESSION_USER_KEY, userName);
+      sessionStorage.setItem(SESSION_ROLE_KEY, resolvedRole);
+
+      applyRoleUI();
+      renderAll();
+      document.getElementById("login-password").value = "";
+      document.getElementById("auth-overlay").classList.add("hidden");
+
+      const roleText = resolvedRole === "admin" ? "管理員模式" : resolvedRole === "editor" ? "授權編輯模式" : "僅檢視 & 匯出模式";
+      showToast(`歡迎，${userName}（${roleText}）`, "success");
+    });
+
+    document.getElementById("btn-logout").addEventListener("click", () => {
+      sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+      sessionStorage.removeItem(SESSION_ROLE_KEY);
+      currentRole = "viewer";
+      applyRoleUI();
+      closeDrawer();
+      document.getElementById("login-password").value = "";
+      document.getElementById("login-error").classList.add("hidden");
+      document.getElementById("auth-overlay").classList.remove("hidden");
+      showToast("已切換登出，請重新驗證身分", "info");
+    });
+
+    // Backups Modal Events
+    document.getElementById("btn-open-backups").addEventListener("click", () => {
+      renderBackupsModal();
+      updateTodayBackupIndicator();
+      document.getElementById("modal-backups").classList.remove("hidden");
+    });
+    document.getElementById("btn-close-backups").addEventListener("click", () => {
+      document.getElementById("modal-backups").classList.add("hidden");
+    });
+    document.getElementById("btn-manual-backup").addEventListener("click", () => {
+      if (!canEdit()) return;
+      createBackupSnapshot("manual");
+    });
+    document.getElementById("backups-list").addEventListener("click", (e) => {
+      const csvBtn = e.target.closest(".btn-backup-csv");
+      if (csvBtn) {
+        const b = dailyBackups.find((x) => x.id === csvBtn.dataset.dlCsv);
+        if (b && b.snapshotJson) {
+          exportStateToCsv(JSON.parse(b.snapshotJson), `CTB_Backup_${b.backupDate}`);
+        }
+        return;
+      }
+      const jsonBtn = e.target.closest(".btn-backup-json");
+      if (jsonBtn) {
+        const b = dailyBackups.find((x) => x.id === jsonBtn.dataset.dlJson);
+        if (b && b.snapshotJson) {
+          const blob = new Blob([b.snapshotJson], { type: "application/json;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `CTB_Backup_${b.backupDate}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast("已下載 JSON 備份檔", "success");
+        }
+        return;
+      }
+      const restoreBtn = e.target.closest(".btn-backup-restore");
+      if (restoreBtn && canEdit()) {
+        const b = dailyBackups.find((x) => x.id === restoreBtn.dataset.restoreId);
+        if (!b) return;
+        uiState.pendingRestoreBackupId = b.id;
+        const dt = new Date(b.createdAt);
+        document.getElementById("restore-target-time").textContent = `${dt.getFullYear()}/${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+        document.getElementById("restore-target-label").textContent = b.label || b.backupDate;
+        document.getElementById("modal-confirm-restore").classList.remove("hidden");
+      }
+    });
+    document.getElementById("btn-cancel-restore").addEventListener("click", () => {
+      uiState.pendingRestoreBackupId = null;
+      document.getElementById("modal-confirm-restore").classList.add("hidden");
+    });
+    document.getElementById("btn-confirm-restore").addEventListener("click", () => {
+      if (!canEdit() || !uiState.pendingRestoreBackupId) return;
+      const b = dailyBackups.find((x) => x.id === uiState.pendingRestoreBackupId);
+      if (!b || !b.snapshotJson) return;
+      try {
+        appState = JSON.parse(b.snapshotJson);
+        uiState.pendingRestoreBackupId = null;
+        document.getElementById("modal-confirm-restore").classList.add("hidden");
+        document.getElementById("modal-backups").classList.add("hidden");
+        saveStateToCloud(`還原資料至備份版本 (${b.label || b.backupDate})`);
+      } catch (err) {
+        console.error("Restore failed:", err);
+        showToast("備份檔解析失敗，無法還原", "error");
+      }
+    });
+
+    // Permissions Modal Events (Admin only)
+    document.getElementById("btn-open-permissions").addEventListener("click", () => {
+      if (!isAdmin()) return;
+      renderPermissionsModal();
+      document.getElementById("modal-permissions").classList.remove("hidden");
+    });
+    document.getElementById("btn-close-permissions").addEventListener("click", () => {
+      document.getElementById("modal-permissions").classList.add("hidden");
+    });
+    document.getElementById("btn-add-editor").addEventListener("click", () => {
+      if (!isAdmin()) return;
+      const input = document.getElementById("perm-new-editor");
+      const name = input.value.trim();
+      if (!name) return;
+      if (isNameInEditorWhitelist(name)) {
+        showToast(`「${name}」已在授權名單內`, "info");
+        return;
+      }
+      editorWhitelist.push(name);
+      input.value = "";
+      saveEditorWhitelist();
+    });
+    document.getElementById("perm-whitelist-container").addEventListener("click", (e) => {
+      if (!isAdmin()) return;
+      const btn = e.target.closest(".btn-remove-editor");
+      if (!btn) return;
+      const idx = Number(btn.dataset.removeEditor);
+      editorWhitelist.splice(idx, 1);
+      saveEditorWhitelist();
+    });
+
+    // ITG Events
+    document.querySelectorAll(".itg-preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("itg-sim-start").value = btn.dataset.start;
+        document.getElementById("itg-sim-end").value = btn.dataset.end;
+        document.getElementById("itg-sim-qty").value = btn.dataset.qty;
+      });
+    });
+
+    document.getElementById("btn-itg-apply-sim").addEventListener("click", () => {
+      const start = document.getElementById("itg-sim-start").value;
+      const end = document.getElementById("itg-sim-end").value;
+      const qty = Number(document.getElementById("itg-sim-qty").value) || 0;
+      if (!start || !end || start > end) {
+        showToast("請選擇正確的開始與結束日期", "error");
+        return;
+      }
+      for (const d of ALL_DATES) {
+        if (d >= start && d <= end) {
+          appState.itg.dailySupply[d] = qty;
+        }
+      }
+      saveStateToCloud(`套用 ITG 產能模擬 (${formatShortDate(start)}~${formatShortDate(end)}: ${qty}/天)`);
+    });
+
+    document.getElementById("itg-stock-input").addEventListener("change", (e) => {
+      appState.itg.stock = Number(e.target.value) || 0;
+      saveStateToCloud(`更新 ITG 期初庫存 → ${appState.itg.stock}`);
+    });
+
+    document.getElementById("itg-tbody").addEventListener("change", (e) => {
+      if (e.target.classList.contains("itg-supply-input")) {
+        const d = e.target.dataset.itgDate;
+        const val = Number(e.target.value) || 0;
+        appState.itg.dailySupply[d] = val;
+        saveStateToCloud(`調整 ITG ${formatShortDate(d)} 產出 → ${val}`);
+      }
+    });
+
+    document.getElementById("btn-save-itg-plans").addEventListener("click", () => {
+      appState.itg.shortPlan = document.getElementById("itg-short-plan").value;
+      appState.itg.longPlan = document.getElementById("itg-long-plan").value;
+      saveStateToCloud("更新 ITG Short/Long Term Recovery Plans");
+    });
+
+    // Global Actions: CSV, Logs, Reset
+    document.getElementById("btn-export-csv").addEventListener("click", exportToCsv);
+    document.getElementById("btn-open-logs").addEventListener("click", () => {
+      renderLogsModal();
+      document.getElementById("modal-logs").classList.remove("hidden");
+    });
+    document.getElementById("btn-close-logs").addEventListener("click", () => {
+      document.getElementById("modal-logs").classList.add("hidden");
+    });
+    document.getElementById("btn-reset-data").addEventListener("click", () => {
+      document.getElementById("modal-confirm-reset").classList.remove("hidden");
+    });
+    document.getElementById("btn-cancel-reset").addEventListener("click", () => {
+      document.getElementById("modal-confirm-reset").classList.add("hidden");
+    });
+    document.getElementById("btn-confirm-reset").addEventListener("click", () => {
+      appState = getInitialDataset();
+      document.getElementById("modal-confirm-reset").classList.add("hidden");
+      saveStateToCloud("重置所有資料為 12/16 v1 原始報表");
+    });
+
+    // Boot application
+    initAuthGate();
+    initFirebase();
+  </script>
+</body>
+</html>
